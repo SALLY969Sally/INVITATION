@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>🎄 你有一份聖誕秘密邀請</title>
+
+  <!-- 防劇透 Open Graph 預覽標籤（避免 WhatsApp / IG 分享連結時爆雷） -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="🎄 你有一份聖誕秘密邀請" />
+  <meta property="og:description" content="快啲撳入去睇下有咩驚喜！" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="🎄 你有一份聖誕秘密邀請" />
+  <meta name="twitter:description" content="快啲撳入去睇下有咩驚喜！" />
+
+  <!-- 載入 Google Fonts Noto Sans TC（離線時會自動退回系統繁中字體） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-top: #061024;
+      --bg-mid: #0e2447;
+      --bg-bottom: #132c4d;
+      --card-bg: rgba(14, 30, 56, 0.62);
+      --card-border: rgba(255, 240, 214, 0.2);
+      --cream: #fff7ea;
+      --muted: rgba(255, 241, 219, 0.78);
+      --fire-orange: #ff8a3d;
+      --fire-gold: #ffc15a;
+      --xmas-green: #1fa368;
+      --xmas-green-dark: #14784b;
+      --xmas-red: #e04f4f;
+      --font-main: "Noto Sans TC", "PingFang TC", "PingFang HK", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-main);
+      color: var(--cream);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 56%, var(--bg-bottom) 100%);
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* 讀取手機安全區邊距用嘅隱形探針 */
+    #safeAreaProbe {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      visibility: hidden;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+    }
+
+    /* 星空閃爍背景 */
+    .stars-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff9e6;
+      opacity: 0.7;
+      animation: twinkle var(--dur, 3s) ease-in-out infinite alternate;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.2; transform: scale(0.8); }
+      100% { opacity: 0.95; transform: scale(1.25); }
+    }
+
+    /* 營火底部暖光暈 */
+    .ambient-glow {
+      position: fixed;
+      left: 50%;
+      bottom: -140px;
+      transform: translateX(-50%);
+      width: min(760px, 130vw);
+      height: 380px;
+      background: radial-gradient(ellipse at center, rgba(255, 138, 61, 0.34) 0%, rgba(224, 79, 79, 0.14) 38%, rgba(6, 16, 36, 0) 72%);
+      z-index: 1;
+      pointer-events: none;
+      animation: glowPulse 4.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes glowPulse {
+      0% { opacity: 0.78; transform: translateX(-50%) scale(0.96); }
+      100% { opacity: 1; transform: translateX(-50%) scale(1.05); }
+    }
+
+    /* 遠山與雪地剪影 */
+    .mountains-bg {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: clamp(110px, 20vh, 210px);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* 飄雪與紙碎畫布 */
+    #snowCanvas,
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      pointer-events: none;
+    }
+
+    #snowCanvas { z-index: 2; }
+    #confettiCanvas { z-index: 220; }
+
+    /* 主畫面容器：嚴格防爆版捲軸 */
+    .app-stage {
+      position: relative;
+      z-index: 10;
+      min-height: 100dvh;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(20px, env(safe-area-inset-top, 0px))
+        max(18px, env(safe-area-inset-right, 0px))
+        max(28px, env(safe-area-inset-bottom, 0px))
+        max(18px, env(safe-area-inset-left, 0px));
+    }
+
+    /* 玻璃擬態主卡片 */
+    .card {
+      position: relative;
+      width: min(100%, 440px);
+      max-height: calc(100dvh - 44px);
+      padding: clamp(22px, 4.5vw, 34px) clamp(20px, 5vw, 30px);
+      border-radius: 28px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 0 42px rgba(255, 138, 61, 0.12);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card.hidden {
+      opacity: 0;
+      transform: scale(0.92) translateY(16px);
+      pointer-events: none;
+      position: absolute;
+    }
+
+    /* 稱呼小標籤 */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 138, 61, 0.18);
+      border: 1px solid rgba(255, 193, 90, 0.4);
+      color: #ffd996;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 16px rgba(255, 138, 61, 0.15);
+    }
+
+    /* SVG 營地插圖 */
+    .scene-wrap {
+      width: min(230px, 60vw);
+      margin: 2px auto 8px;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.32));
+    }
+
+    .scene-wrap.celebrate {
+      width: min(215px, 55vw);
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+
+    .flame-outer {
+      transform-origin: 120px 118px;
+      animation: flicker 0.55s ease-in-out infinite alternate;
+    }
+
+    .flame-inner {
+      transform-origin: 120px 118px;
+      animation: flicker 0.42s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes flicker {
+      0% { transform: scale(0.94, 0.96) rotate(-2deg); }
+      100% { transform: scale(1.06, 1.08) rotate(2deg); }
+    }
+
+    .bulb-a { animation: bulbGlow 1.6s ease-in-out infinite alternate; }
+    .bulb-b { animation: bulbGlow 1.6s ease-in-out 0.8s infinite alternate; }
+
+    @keyframes bulbGlow {
+      0% { opacity: 0.45; }
+      100% { opacity: 1; }
+    }
+
+    /* 表情小貼紙 */
+    .mood-pill {
+      font-size: 1.55rem;
+      line-height: 1;
+      margin-bottom: 6px;
+      display: inline-block;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .mood-pop {
+      animation: moodPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes moodPop {
+      0% { transform: scale(0.6) rotate(-10deg); }
+      60% { transform: scale(1.28) rotate(8deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    /* 標題與副標 */
+    h1.invite-title {
+      margin: 0 0 8px;
+      font-size: clamp(1.38rem, 5.2vw, 1.82rem);
+      font-weight: 900;
+      line-height: 1.38;
+      color: var(--cream);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+      transition: transform 0.25s ease, color 0.25s ease;
+      word-break: break-word;
+    }
+
+    .invite-sub {
+      margin: 0 0 12px;
+      font-size: clamp(0.9rem, 3.6vw, 0.98rem);
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .event-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.84rem;
+      color: #ffe9c4;
+      margin-bottom: 18px;
+    }
+
+    /* 按鈕區 */
+    .btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+      min-height: 58px;
+      position: relative;
+      flex-wrap: nowrap;
+    }
+
+    button.action-btn {
+      font-family: var(--font-main);
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      border-radius: 999px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    /* 主按鈕：一定去 */
+    #yesBtn {
+      position: relative;
+      z-index: 20;
+      padding: 14px 28px;
+      font-size: 1.08rem;
+      color: #fffdf8;
+      background: linear-gradient(135deg, #27b976 0%, #178654 55%, #0e6c44 100%);
+      border: 2px solid rgba(255, 236, 179, 0.65);
+      box-shadow:
+        0 10px 26px rgba(31, 163, 104, 0.42),
+        0 0 22px rgba(255, 193, 90, 0.25),
+        inset 0 2px 0 rgba(255, 255, 255, 0.28);
+      transition:
+        transform 0.36s cubic-bezier(0.34, 1.48, 0.64, 1),
+        box-shadow 0.36s ease,
+        font-size 0.36s ease,
+        padding 0.36s ease;
+    }
+
+    #yesBtn:hover {
+      box-shadow:
+        0 14px 34px rgba(31, 163, 104, 0.56),
+        0 0 32px rgba(255, 193, 90, 0.4),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    #yesBtn:active {
+      filter: brightness(0.95);
+    }
+
+    /* 第 7 次終極霸屏樣式 */
+    #yesBtn.takeover {
+      position: fixed;
+      z-index: 150;
+      left: 0 !important;
+      top: 0 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      border-radius: 0 !important;
+      border: none;
+      margin: 0;
+      padding: 28px;
+      font-size: clamp(2rem, 7.6vw, 4.6rem);
+      line-height: 1.28;
+      white-space: normal;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(255, 193, 90, 0.32) 0%, rgba(255, 138, 61, 0) 56%),
+        linear-gradient(145deg, #27be79 0%, #158953 52%, #0e633c 100%);
+      box-shadow: none;
+      transform: none !important;
+      transition:
+        left 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+        top 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+        border-radius 0.48s ease,
+        font-size 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: takeoverPulse 1.8s ease-in-out 0.55s infinite alternate;
+    }
+
+    @keyframes takeoverPulse {
+      0% { filter: brightness(1); }
+      100% { filter: brightness(1.08); }
+    }
+
+    .yes-subhint {
+      font-size: clamp(1rem, 3.6vw, 1.35rem);
+      font-weight: 700;
+      color: rgba(255, 248, 224, 0.9);
+      margin-top: 10px;
+      letter-spacing: 0.04em;
+    }
+
+    /* 副按鈕：唔啦（逃跑按鈕） */
+    #noBtn {
+      position: relative;
+      z-index: 90;
+      padding: 12px 22px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: rgba(255, 238, 215, 0.88);
+      background: rgba(255, 255, 255, 0.11);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition:
+        left 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        top 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        font-size 0.22s ease,
+        padding 0.22s ease,
+        opacity 0.32s ease,
+        transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      outline: none;
+    }
+
+    #noBtn.floating {
+      position: fixed;
+      margin: 0;
+      z-index: 90;
+    }
+
+    #noBtn.dodge-bounce {
+      animation: dodgeBounce 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes dodgeBounce {
+      0% { transform: scale(0.76) rotate(-8deg); }
+      55% { transform: scale(1.16) rotate(6deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    #noBtn.gone {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.1) !important;
+    }
+
+    /* 慶祝頁：搞笑契約成立卡 */
+    .contract-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(224, 79, 79, 0.92), rgba(255, 138, 61, 0.92));
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      box-shadow: 0 6px 18px rgba(224, 79, 79, 0.35);
+      margin-bottom: 6px;
+    }
+
+    .celebrate-title {
+      margin: 4px 0 8px;
+      font-size: clamp(1.3rem, 5vw, 1.66rem);
+      font-weight: 900;
+      line-height: 1.38;
+      color: #fff9ee;
+    }
+
+    .celebrate-sub {
+      margin: 0 0 14px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .contract-box {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(255, 248, 234, 0.08);
+      border: 1.5px dashed rgba(255, 205, 128, 0.45);
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+      line-height: 1.62;
+    }
+
+    .contract-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .contract-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .contract-label {
+      color: #ffd38c;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .contract-value {
+      color: var(--cream);
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .contract-clause {
+      margin: 10px 0 0;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(255, 205, 128, 0.3);
+      font-size: 0.82rem;
+      color: #ffb8b8;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    /* WhatsApp 確認回覆按鈕 */
+    .wa-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #25d366 0%, #16a84c 100%);
+      color: #fff;
+      font-size: 1.02rem;
+      font-weight: 900;
+      text-decoration: none;
+      box-shadow: 0 10px 26px rgba(37, 211, 102, 0.38);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .wa-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(37, 211, 102, 0.48);
+    }
+
+    .wa-btn:active {
+      transform: scale(0.98);
+    }
+
+    .tap-hint {
+      margin: 10px 0 0;
+      font-size: 0.78rem;
+      color: rgba(255, 241, 219, 0.56);
+    }
+
+    /* 角落低調「再玩一次」按鈕 */
+    #replayBtn {
+      position: fixed;
+      z-index: 240;
+      right: max(14px, env(safe-area-inset-right, 0px));
+      bottom: max(12px, env(safe-area-inset-bottom, 0px));
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(10, 22, 42, 0.45);
+      color: rgba(255, 245, 225, 0.52);
+      font-family: var(--font-main);
+      font-size: 0.74rem;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: opacity 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+
+    #replayBtn:hover {
+      color: rgba(255, 245, 225, 0.92);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    #replayBtn.hidden {
+      display: none;
+    }
+
+    /* 細螢幕手機微調 */
+    @media (max-height: 670px) {
+      .card { padding: 16px 18px; }
+      .scene-wrap { width: 165px; margin-bottom: 4px; }
+      .event-chip { margin-bottom: 12px; }
+      .contract-box { padding: 10px 12px; margin-bottom: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 探測手機安全區實際像素 -->
+  <div id="safeAreaProbe" aria-hidden="true"></div>
+
+  <!-- 冬夜星空、暖光暈與遠山背景 -->
+  <div class="stars-layer" id="starsLayer" aria-hidden="true"></div>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <svg class="mountains-bg" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,220 L0,150 L130,85 L270,155 L420,65 L590,150 L740,78 L900,150 L1060,60 L1200,145 L1200,220 Z" fill="#0b1d36" />
+    <path d="M0,220 L0,175 L180,128 L340,178 L520,120 L690,178 L860,115 L1030,170 L1200,128 L1200,220 Z" fill="#102744" />
+    <!-- 淡淡雪坡前景 -->
+    <path d="M0,220 L0,192 Q300,165 600,190 T1200,188 L1200,220 Z" fill="#d9e6f2" opacity="0.12" />
+    <!-- 遠處小聖誕松樹剪影 -->
+    <g fill="#081829" opacity="0.85">
+      <polygon points="95,185 110,132 125,185" />
+      <polygon points="100,160 110,118 120,160" />
+      <polygon points="130,190 142,148 154,190" />
+      <polygon points="1065,188 1080,130 1095,188" />
+      <polygon points="1070,162 1080,115 1090,162" />
+      <polygon points="1102,192 1114,152 1126,192" />
+    </g>
+  </svg>
+
+  <!-- 飄雪 Canvas -->
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <!-- 主內容區 -->
+  <main class="app-stage">
+    <!-- 畫面一：聖誕惡搞邀請卡 -->
+    <section class="card" id="inviteCard" aria-live="polite">
+      <div class="badge" id="recipientBadge">🎄 給 你 的秘密邀請</div>
+
+      <!-- 溫馨可愛聖誕帳篷 + 營火 + 聖誕樹 + 小白兔 inline SVG -->
+      <div class="scene-wrap" aria-hidden="true">
+        <svg viewBox="0 0 240 140" width="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="fireHalo" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffb347" stop-opacity="0.58" />
+              <stop offset="100%" stop-color="#ff7a2b" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="tentSide" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#e35656" />
+              <stop offset="100%" stop-color="#b83131" />
+            </linearGradient>
+          </defs>
+
+          <!-- 雪地底座 -->
+          <ellipse cx="120" cy="126" rx="108" ry="11" fill="#e9f2fb" opacity="0.22" />
+
+          <!-- 左邊聖誕松樹與閃燈 -->
+          <rect x="44" y="108" width="8" height="14" rx="2" fill="#5c3a21" />
+          <polygon points="16,110 48,68 80,110" fill="#176d49" />
+          <polygon points="22,88 48,50 74,88" fill="#1f8558" />
+          <polygon points="28,66 48,30 68,66" fill="#299d69" />
+          <!-- 樹頂星星 -->
+          <polygon points="48,18 51,25 58,26 53,31 54,38 48,34 42,38 43,31 38,26 45,25" fill="#ffd166" />
+          <!-- 彩燈 -->
+          <circle class="bulb-a" cx="38" cy="60" r="2.7" fill="#ffcf56" />
+          <circle class="bulb-b" cx="56" cy="64" r="2.7" fill="#ff6b6b" />
+          <circle class="bulb-b" cx="34" cy="84" r="2.8" fill="#7ce8ff" />
+          <circle class="bulb-a" cx="62" cy="88" r="2.8" fill="#ffcf56" />
+          <circle class="bulb-a" cx="46" cy="102" r="2.8" fill="#ff6b6b" />
+
+          <!-- 右邊聖誕紅白帳篷 -->
+          <polygon points="130,121 174,46 218,121" fill="url(#tentSide)" stroke="#fff3e0" stroke-width="2" stroke-linejoin="round" />
+          <polygon points="154,121 174,72 194,121" fill="#ffce73" />
+          <line x1="174" y1="72" x2="174" y2="121" stroke="#b83131" stroke-width="2" />
+          <!-- 帳篷小旗串 -->
+          <line x1="174" y1="46" x2="174" y2="34" stroke="#ffe7ba" stroke-width="1.8" />
+          <polygon points="174,34 190,39 174,44" fill="#ffc15a" />
+
+          <!-- 躲喺旁邊戴聖誕帽嘅小白兔 -->
+          <g transform="translate(198,94)">
+            <ellipse cx="10" cy="21" rx="8" ry="7" fill="#fff7ee" />
+            <circle cx="10" cy="12" r="6.5" fill="#fff7ee" />
+            <ellipse cx="7" cy="4" rx="2.3" ry="5.5" transform="rotate(-12 7 4)" fill="#fff7ee" />
+            <ellipse cx="13" cy="4" rx="2.3" ry="5.5" transform="rotate(12 13 4)" fill="#fff7ee" />
+            <!-- 紅頸巾 -->
+            <rect x="4" y="16" width="12" height="3.2" rx="1.6" fill="#e04f4f" />
+            <!-- 表情 -->
+            <circle cx="8" cy="11.5" r="1" fill="#2b2b2b" />
+            <circle cx="12" cy="11.5" r="1" fill="#2b2b2b" />
+            <circle cx="6.2" cy="13.2" r="1.1" fill="#ffb3b3" opacity="0.8" />
+            <circle cx="13.8" cy="13.2" r="1.1" fill="#ffb3b3" opacity="0.8" />
+          </g>
+
+          <!-- 發光營火 -->
+          <circle cx="120" cy="108" r="32" fill="url(#fireHalo)" />
+          <!-- 木柴 -->
+          <rect x="104" y="116" width="32" height="6" rx="3" transform="rotate(-12 120 119)" fill="#6e4122" />
+          <rect x="104" y="116" width="32" height="6" rx="3" transform="rotate(12 120 119)" fill="#8c542c" />
+          <!-- 火焰動畫 -->
+          <path class="flame-outer" d="M120,82 C131,94 134,107 128,116 C124,121 116,121 112,116 C106,107 109,94 120,82 Z" fill="#ff7b2b" />
+          <path class="flame-inner" d="M120,94 C126,101 127,110 124,116 C122,119 118,119 116,116 C113,110 114,101 120,94 Z" fill="#ffd966" />
+          <!-- 營火小石頭 -->
+          <circle cx="102" cy="122" r="3.4" fill="#8b99ab" />
+          <circle cx="111" cy="125" r="3" fill="#708094" />
+          <circle cx="129" cy="125" r="3.2" fill="#8b99ab" />
+          <circle cx="138" cy="122" r="3" fill="#708094" />
+        </svg>
+      </div>
+
+      <span class="mood-pill" id="moodEmoji" aria-hidden="true">⛺</span>
+      <h1 class="invite-title" id="inviteTitle">聖誕節一齊去行山露營好唔好？🎄⛺</h1>
+      <p class="invite-sub" id="inviteSubtitle">包埋營火、星空同熱朱古力，唔去真係走寶 ✨</p>
+      <div class="event-chip" id="eventChip">📍 待定（總之跟住我就得）</div>
+
+      <div class="btn-row" id="btnRow">
+        <button type="button" class="action-btn" id="yesBtn">一定去</button>
+        <!-- tabindex="-1" 防止鍵盤 Tab 掣偷雞移去「唔啦」 -->
+        <button type="button" class="action-btn" id="noBtn" tabindex="-1">唔啦</button>
+      </div>
+    </section>
+
+    <!-- 畫面二：點擊「一定去」後嘅慶祝彩蛋頁 -->
+    <section class="card hidden" id="celebrationCard" aria-live="polite">
+      <div class="contract-stamp">✅ 聖誕契約成立</div>
+
+      <div class="scene-wrap celebrate" id="celebrateScene" title="再撳一下可以放多啲紙碎！">
+        <svg viewBox="0 0 240 135" width="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="winHalo" cx="50%" cy="55%" r="52%">
+              <stop offset="0%" stop-color="#ffd166" stop-opacity="0.72" />
+              <stop offset="55%" stop-color="#ff8a3d" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#ff8a3d" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <!-- 暖光大光暈 -->
+          <circle cx="120" cy="86" r="66" fill="url(#winHalo)" />
+          <!-- 節日彩旗串 -->
+          <path d="M18,22 Q120,56 222,22" fill="none" stroke="rgba(255,244,218,0.5)" stroke-width="1.5" />
+          <polygon points="48,31 58,34 51,45" fill="#e04f4f" />
+          <polygon points="78,37 88,39 82,50" fill="#ffd166" />
+          <polygon points="110,41 120,41 115,53" fill="#25b874" />
+          <polygon points="142,39 152,37 148,50" fill="#e04f4f" />
+          <polygon points="172,34 182,31 179,45" fill="#ffd166" />
+
+          <!-- 帳篷（左後） -->
+          <polygon points="44,118 82,56 120,118" fill="#d94646" stroke="#fff3e0" stroke-width="2" stroke-linejoin="round" />
+          <polygon points="65,118 82,78 99,118" fill="#ffd27d" />
+          <line x1="82" y1="78" x2="82" y2="118" stroke="#b83131" stroke-width="2" />
+
+          <!-- 小聖誕樹（右後） -->
+          <rect x="180" y="106" width="8" height="12" rx="2" fill="#5c3a21" />
+          <polygon points="158,108 184,74 210,108" fill="#176d49" />
+          <polygon points="164,90 184,58 204,90" fill="#249461" />
+          <polygon points="184,48 187,54 193,55 188,59 190,65 184,61 178,65 180,59 175,55 181,54" fill="#ffd166" />
+          <circle class="bulb-a" cx="176" cy="82" r="2.6" fill="#ffcf56" />
+          <circle class="bulb-b" cx="192" cy="88" r="2.6" fill="#ff6b6b" />
+          <circle class="bulb-a" cx="174" cy="100" r="2.6" fill="#7ce8ff" />
+
+          <!-- 發光主營火（前中） -->
+          <ellipse cx="128" cy="122" rx="92" ry="9" fill="#eef6ff" opacity="0.2" />
+          <rect x="112" y="112" width="34" height="6" rx="3" transform="rotate(-12 129 115)" fill="#6e4122" />
+          <rect x="112" y="112" width="34" height="6" rx="3" transform="rotate(12 129 115)" fill="#8c542c" />
+          <g transform="translate(9, -2)">
+            <path class="flame-outer" d="M120,76 C133,90 136,104 129,114 C124,119 116,119 111,114 C104,104 107,90 120,76 Z" fill="#ff7b2b" />
+            <path class="flame-inner" d="M120,90 C127,98 128,108 124,114 C122,117 118,117 116,114 C112,108 113,98 120,90 Z" fill="#ffe073" />
+          </g>
+          <!-- 飄散火花 -->
+          <circle class="bulb-a" cx="118" cy="64" r="2.2" fill="#ffd966" />
+          <circle class="bulb-b" cx="140" cy="58" r="1.9" fill="#ff9f43" />
+          <circle class="bulb-a" cx="131" cy="48" r="1.6" fill="#fff3b0" />
+        </svg>
+      </div>
+
+      <h2 class="celebrate-title" id="celebrateTitle">Yeah！約定生效！截圖證據已存檔 📸</h2>
+      <p class="celebrate-sub" id="celebrateSub">聖誕露營小隊正式成軍，熱朱古力同星空等緊你！</p>
+
+      <div class="contract-box">
+        <div class="contract-row">
+          <span class="contract-label">同行對象</span>
+          <span class="contract-value" id="contractName">你</span>
+        </div>
+        <div class="contract-row">
+          <span class="contract-label">日期地點</span>
+          <span class="contract-value" id="contractDetails">待定（總之跟住我就得）</span>
+        </div>
+        <div class="contract-row">
+          <span class="contract-label">生效時間</span>
+          <span class="contract-value" id="contractTime">—</span>
+        </div>
+        <p class="contract-clause" id="contractClause">備註：反悔需罰請飲聖誕熱朱古力／食大餐</p>
+      </div>
+
+      <a class="wa-btn" id="waBtn" href="https://wa.me/" target="_blank" rel="noopener noreferrer">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.01c-.24.68-1.42 1.31-1.95 1.39-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.91-1.26-4.81-4.2-4.96-4.39-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.01-2.42c.27-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .89 2.15.07.15.12.32.02.51-.1.19-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.3-.13.6.17.29.76 1.25 1.63 2.02 1.12.99 2.06 1.3 2.35 1.45.29.15.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.15.27.1 1.7.8 1.99.95.29.15.48.22.55.34.07.12.07.7-.17 1.38z" />
+        </svg>
+        <span id="waBtnText">WhatsApp 確認回覆</span>
+      </a>
+      <p class="tap-hint">小彩蛋：撳下上面嘅營火可以再放紙碎 ✨</p>
+    </section>
+  </main>
+
+  <!-- 慶祝紙碎 Canvas -->
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- 角落低調重置按鈕 -->
+  <button type="button" id="replayBtn" class="hidden">再玩一次</button>
+
+  <script>
+    /* =====================================================================
+     *  CONFIG 設定區：所有文案、日期地點、逃跑次數同 WhatsApp 連結都喺呢度改
+     * ===================================================================== */
+    const CONFIG = {
+      // 目標朋友花名（留空字串會自動顯示「你」）
+      recipientName: "",
+
+      // 副標題同活動資訊（例如："12 月 25 日 郊野公園露營"）
+      eventSubtitle: "包埋營火、星空同熱朱古力，唔去真係走寶 ✨",
+      eventDetails: "待定（總之跟住我就得）",
+
+      // 「唔啦」最多逃跑幾次；第 7 次觸發時「一定去」會完全霸屏
+      maxDodges: 7,
+
+      // 「一定去」按鈕文字
+      yesInitialText: "一定去",
+      yesFinalText: "一定去！（你冇得揀）",
+      yesFinalHint: "快啲撳落去簽約啦 😆",
+
+      // 各階段文案（索引 0 = 初始畫面，1~6 = 逃跑階段）
+      stages: [
+        { noText: "唔啦",       title: "聖誕節一齊去行山露營好唔好？🎄⛺", mood: "⛺" },
+        { noText: "真係唔去？", title: "喂～再諗多陣好唔好？🥺",           mood: "🥺" },
+        { noText: "好凍㗎咩？", title: "帶多件羽絨同熱朱古力畀你呀！☕",   mood: "☕" },
+        { noText: "手滑咋嘛？", title: "唔好咁狠心啦，好少機會咋！😭",     mood: "😭" },
+        { noText: "唔准撳錯",   title: "睇嚟個制都知你想去 😎",             mood: "😎" },
+        { noText: "放棄啦",     title: "不如直接撳綠色嗰粒啦～",             mood: "😏" },
+        { noText: "...",        title: "你已經冇得揀㗎喇 😈",               mood: "😈" }
+      ],
+
+      // 慶祝頁文字與條款
+      celebrationTitle: "Yeah！約定生效！截圖證據已存檔 📸",
+      celebrationSubtitle: "聖誕露營小隊正式成軍，準備好迎接冬夜星空未？",
+      penaltyClause: "備註：反悔需罰請飲聖誕熱朱古力／食大餐",
+
+      // WhatsApp 電話號碼：留空字串會開啟聯絡人選擇；有填寫時請用國際格式純數字（唔要 +、0、括號或橫線，例如 "85291234567"）
+      whatsappNumber: "",
+      whatsappMessage: "我應承咗聖誕一齊去行山露營喇！記住準備好野 😂",
+      whatsappButtonText: "WhatsApp 確認回覆",
+
+      // 角落重置按鈕文字
+      replayText: "再玩一次"
+    };
+
+    /* =========================
+     *  DOM 元素與狀態
+     * ========================= */
+    const inviteCard = document.getElementById("inviteCard");
+    const celebrationCard = document.getElementById("celebrationCard");
+    const recipientBadge = document.getElementById("recipientBadge");
+    const moodEmoji = document.getElementById("moodEmoji");
+    const inviteTitle = document.getElementById("inviteTitle");
+    const inviteSubtitle = document.getElementById("inviteSubtitle");
+    const eventChip = document.getElementById("eventChip");
+    const btnRow = document.getElementById("btnRow");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const replayBtn = document.getElementById("replayBtn");
+    const celebrateScene = document.getElementById("celebrateScene");
+    const safeAreaProbe = document.getElementById("safeAreaProbe");
+
+    let dodgeCount = 0;
+    let isTakeover = false;
+    let isAccepted = false;
+    let lastDodgeTime = 0;
+    let noHideTimer = null;
+
+    // 依階段遞減「唔啦」文字與 padding，令邊界計算準確
+    const noSizing = [
+      { font: 0.98, py: 12, px: 22 },
+      { font: 0.91, py: 10, px: 19 },
+      { font: 0.84, py: 9,  px: 16 },
+      { font: 0.78, py: 8,  px: 14 },
+      { font: 0.72, py: 7,  px: 12 },
+      { font: 0.67, py: 6,  px: 11 },
+      { font: 0.62, py: 5,  px: 10 }
+    ];
+
+    // 依階段平滑放大「一定去」按鈕
+    const yesScaleSteps = [1, 1.12, 1.24, 1.38, 1.54, 1.72, 1.92];
+
+    /* =========================
+     *  初始化文字與 WhatsApp 連結
+     * ========================= */
+    function initContent() {
+      const displayName = CONFIG.recipientName.trim() || "你";
+      recipientBadge.textContent = `🎄 給 ${displayName} 的秘密邀請`;
+      inviteSubtitle.textContent = CONFIG.eventSubtitle;
+      eventChip.textContent = `📍 ${CONFIG.eventDetails}`;
+
+      document.getElementById("celebrateTitle").textContent = CONFIG.celebrationTitle;
+      document.getElementById("celebrateSub").textContent = CONFIG.celebrationSubtitle;
+      document.getElementById("contractName").textContent = displayName;
+      document.getElementById("contractDetails").textContent = CONFIG.eventDetails;
+      document.getElementById("contractClause").textContent = CONFIG.penaltyClause;
+      document.getElementById("waBtnText").textContent = CONFIG.whatsappButtonText;
+      replayBtn.textContent = CONFIG.replayText;
+
+      // 產生 WhatsApp 預填訊息連結
+      const digitsOnly = CONFIG.whatsappNumber.replace(/\D/g, "");
+      const encodedMsg = encodeURIComponent(CONFIG.whatsappMessage);
+      const waUrl = digitsOnly
+        ? `https://wa.me/${digitsOnly}?text=${encodedMsg}`
+        : `https://wa.me/?text=${encodedMsg}`;
+      document.getElementById("waBtn").setAttribute("href", waUrl);
+
+      applyStageCopy(0);
+    }
+
+    function applyStageCopy(stageIndex) {
+      const safeIdx = Math.min(stageIndex, CONFIG.stages.length - 1);
+      const stage = CONFIG.stages[safeIdx];
+      inviteTitle.textContent = stage.title;
+      noBtn.textContent = stage.noText;
+      moodEmoji.textContent = stage.mood;
+      moodEmoji.classList.remove("mood-pop");
+      void moodEmoji.offsetWidth;
+      moodEmoji.classList.add("mood-pop");
+    }
+
+    /* =========================
+     *  安全邊界計算（避開手機安全區與四周至少 24px）
+     * ========================= */
+    function getViewportBounds() {
+      const vv = window.visualViewport;
+      const vw = vv ? vv.width : window.innerWidth;
+      const vh = vv ? vv.height : window.innerHeight;
+      const cs = window.getComputedStyle(safeAreaProbe);
+      const safeTop = parseFloat(cs.paddingTop) || 0;
+      const safeRight = parseFloat(cs.paddingRight) || 0;
+      const safeBottom = parseFloat(cs.paddingBottom) || 0;
+      const safeLeft = parseFloat(cs.paddingLeft) || 0;
+
+      return {
+        vw,
+        vh,
+        padTop: Math.max(24, safeTop),
+        padRight: Math.max(24, safeRight),
+        padBottom: Math.max(24, safeBottom + 12),
+        padLeft: Math.max(24, safeLeft)
+      };
+    }
+
+    function getPointerCoords(evt) {
+      if (evt && evt.touches && evt.touches.length > 0) {
+        return { x: evt.touches[0].clientX, y: evt.touches[0].clientY };
+      }
+      if (evt && typeof evt.clientX === "number" && typeof evt.clientY === "number") {
+        return { x: evt.clientX, y: evt.clientY };
+      }
+      return null;
+    }
+
+    function triggerVibration() {
+      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+        try { navigator.vibrate(30); } catch (_) { /* 靜默忽略不支援限制 */ }
+      }
+    }
+
+    /* =========================
+     *  核心互動：「唔啦」逃跑 + 「一定去」霸屏放大
+     * ========================= */
+    function handleNoEscape(evt) {
+      if (isAccepted || isTakeover) return;
+      if (evt) {
+        if (typeof evt.preventDefault === "function") evt.preventDefault();
+        if (typeof evt.stopPropagation === "function") evt.stopPropagation();
+      }
+
+      // 防止單次手機觸碰同時觸發 touchstart / pointerdown / mouseenter 連跳多級
+      const now = Date.now();
+      if (now - lastDodgeTime < 220) return;
+      lastDodgeTime = now;
+
+      if (document.activeElement === noBtn) {
+        noBtn.blur();
+      }
+
+      triggerVibration();
+      dodgeCount += 1;
+
+      // 第 7 次觸發：終極霸屏！
+      if (dodgeCount >= CONFIG.maxDodges) {
+        activateTakeover();
+        return;
+      }
+
+      // 更新文案與縮小尺寸
+      applyStageCopy(dodgeCount);
+      const sz = noSizing[Math.min(dodgeCount, noSizing.length - 1)];
+      noBtn.style.fontSize = `${sz.font}rem`;
+      noBtn.style.padding = `${sz.py}px ${sz.px}px`;
+
+      // 把「唔啦」移至 body 下，避免 glass-card 嘅 backdrop-filter 影響 position: fixed 座標
+      const prevRect = noBtn.getBoundingClientRect();
+      if (noBtn.parentElement !== document.body) {
+        noBtn.style.left = `${prevRect.left}px`;
+        noBtn.style.top = `${prevRect.top}px`;
+        noBtn.classList.add("floating");
+        document.body.appendChild(noBtn);
+      }
+
+      // 先令「一定去」放大並提高 z-index
+      const yScale = yesScaleSteps[Math.min(dodgeCount, yesScaleSteps.length - 1)];
+      yesBtn.style.transform = `scale(${yScale})`;
+      yesBtn.style.zIndex = String(20 + dodgeCount * 8);
+
+      // 重新測量「唔啦」實際尺寸
+      const btnRect = noBtn.getBoundingClientRect();
+      const btnW = btnRect.width || 90;
+      const btnH = btnRect.height || 38;
+      const bounds = getViewportBounds();
+
+      const minX = bounds.padLeft;
+      const maxX = Math.max(minX, bounds.vw - btnW - bounds.padRight);
+      const minY = bounds.padTop;
+      const maxY = Math.max(minY, bounds.vh - btnH - bounds.padBottom);
+
+      const pointer = getPointerCoords(evt);
+      const yesRect = yesBtn.getBoundingClientRect();
+
+      // 挑選安全、唔貼手、又唔會畀「一定去」完全遮住嘅隨機位置
+      let targetX = minX;
+      let targetY = minY;
+      let bestScore = -1;
+
+      for (let i = 0; i < 24; i++) {
+        const cx = minX + Math.random() * (maxX - minX);
+        const cy = minY + Math.random() * (maxY - minY);
+        const centerX = cx + btnW / 2;
+        const centerY = cy + btnH / 2;
+
+        const distFromPrev = Math.hypot(centerX - (prevRect.left + prevRect.width / 2), centerY - (prevRect.top + prevRect.height / 2));
+        const distFromPointer = pointer ? Math.hypot(centerX - pointer.x, centerY - pointer.y) : 180;
+
+        // 檢查有冇同「一定去」重疊
+        const overlapX = Math.max(0, Math.min(cx + btnW, yesRect.right) - Math.max(cx, yesRect.left));
+        const overlapY = Math.max(0, Math.min(cy + btnH, yesRect.bottom) - Math.max(cy, yesRect.top));
+        const overlapsYes = overlapX > 0 && overlapY > 0;
+
+        const score = (overlapsYes ? -200 : 120) + Math.min(distFromPrev, 240) + Math.min(distFromPointer, 200);
+        if (!overlapsYes && distFromPrev >= 95 && distFromPointer >= 95) {
+          targetX = cx;
+          targetY = cy;
+          bestScore = 9999;
+          break;
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          targetX = cx;
+          targetY = cy;
+        }
+      }
+
+      noBtn.style.left = `${Math.round(targetX)}px`;
+      noBtn.style.top = `${Math.round(targetY)}px`;
+
+      // 彈性縮放跳位動畫
+      noBtn.classList.remove("dodge-bounce");
+      void noBtn.offsetWidth;
+      noBtn.classList.add("dodge-bounce");
+    }
+
+    function activateTakeover() {
+      isTakeover = true;
+
+      // 徹底淡出隱藏「唔啦」
+      noBtn.classList.add("gone");
+      noBtn.setAttribute("aria-hidden", "true");
+      clearTimeout(noHideTimer);
+      noHideTimer = setTimeout(() => {
+        if (isTakeover) noBtn.style.display = "none";
+      }, 340);
+
+      // 記住「一定去」目前螢幕位置，平滑放大至 100vw × 100dvh 霸屏
+      const rect = yesBtn.getBoundingClientRect();
+      if (yesBtn.parentElement !== document.body) {
+        yesBtn.style.position = "fixed";
+        yesBtn.style.left = `${rect.left}px`;
+        yesBtn.style.top = `${rect.top}px`;
+        yesBtn.style.width = `${rect.width}px`;
+        yesBtn.style.height = `${rect.height}px`;
+        yesBtn.style.margin = "0";
+        yesBtn.style.transform = "none";
+        yesBtn.style.borderRadius = "999px";
+        yesBtn.style.zIndex = "150";
+        document.body.appendChild(yesBtn);
+        void yesBtn.offsetWidth;
+      }
+
+      yesBtn.innerHTML = `${escapeHtml(CONFIG.yesFinalText)}<span class="yes-subhint">${escapeHtml(CONFIG.yesFinalHint)}</span>`;
+      yesBtn.classList.add("takeover");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /* =========================
+     *  點擊「一定去」進入慶祝畫面
+     * ========================= */
+    function acceptInvitation() {
+      if (isAccepted) return;
+      isAccepted = true;
+      triggerVibration();
+
+      // 記錄確認時間戳
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      const timestamp = `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      document.getElementById("contractTime").textContent = `已生效・${timestamp}`;
+
+      // 隱藏逃跑按鈕與霸屏按鈕
+      clearTimeout(noHideTimer);
+      noBtn.classList.add("gone");
+      noBtn.style.display = "none";
+
+      if (yesBtn.classList.contains("takeover")) {
+        yesBtn.style.transition = "opacity 0.35s ease, transform 0.35s ease";
+        yesBtn.style.opacity = "0";
+        setTimeout(() => {
+          if (isAccepted) yesBtn.style.display = "none";
+        }, 360);
+      }
+
+      // 切換卡片顯示
+      inviteCard.classList.add("hidden");
+      celebrationCard.classList.remove("hidden");
+      replayBtn.classList.remove("hidden");
+
+      // 啟動純 Canvas 紙碎慶祝動畫
+      launchConfettiBurst();
+      setTimeout(() => { if (isAccepted) launchConfettiBurst(0.75); }, 550);
+    }
+
+    /* =========================
+     *  重置狀態（「再玩一次」）
+     * ========================= */
+    function resetAll() {
+      isAccepted = false;
+      isTakeover = false;
+      dodgeCount = 0;
+      lastDodgeTime = 0;
+      clearTimeout(noHideTimer);
+
+      stopConfetti();
+
+      // 將兩個按鈕放返入原本容器並清晒 inline style
+      yesBtn.className = "action-btn";
+      yesBtn.removeAttribute("style");
+      yesBtn.textContent = CONFIG.yesInitialText;
+
+      noBtn.className = "action-btn";
+      noBtn.removeAttribute("style");
+      noBtn.removeAttribute("aria-hidden");
+      noBtn.setAttribute("tabindex", "-1");
+
+      btnRow.innerHTML = "";
+      btnRow.appendChild(yesBtn);
+      btnRow.appendChild(noBtn);
+
+      applyStageCopy(0);
+
+      celebrationCard.classList.add("hidden");
+      inviteCard.classList.remove("hidden");
+      replayBtn.classList.add("hidden");
+    }
+
+    /* =========================
+     *  事件綁定（桌面 + 手機 + 防鍵盤作弊）
+     * ========================= */
+    yesBtn.addEventListener("click", acceptInvitation);
+
+    // 桌面版
+    noBtn.addEventListener("mouseenter", handleNoEscape);
+    noBtn.addEventListener("click", handleNoEscape);
+
+    // 手機版（passive: false 先可以用 preventDefault() 擋走誤觸 click）
+    noBtn.addEventListener("touchstart", handleNoEscape, { passive: false });
+    noBtn.addEventListener("pointerdown", handleNoEscape);
+
+    // 鍵盤防作弊：攔截 focus 同 Enter / Space
+    noBtn.addEventListener("focus", (e) => {
+      noBtn.blur();
+      handleNoEscape(e);
+    });
+    noBtn.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " " || e.code === "Space") {
+        handleNoEscape(e);
+      }
+    });
+
+    replayBtn.addEventListener("click", resetAll);
+    celebrateScene.addEventListener("click", () => launchConfettiBurst(0.8));
+
+    // 手機旋轉或者改視窗大細時，確保「唔啦」依然留喺畫面安全範圍內
+    function clampFloatingNoBtn() {
+      if (!noBtn.classList.contains("floating") || isTakeover || isAccepted) return;
+      const bounds = getViewportBounds();
+      const rect = noBtn.getBoundingClientRect();
+      const minX = bounds.padLeft;
+      const maxX = Math.max(minX, bounds.vw - rect.width - bounds.padRight);
+      const minY = bounds.padTop;
+      const maxY = Math.max(minY, bounds.vh - rect.height - bounds.padBottom);
+      noBtn.style.left = `${Math.max(minX, Math.min(rect.left, maxX))}px`;
+      noBtn.style.top = `${Math.max(minY, Math.min(rect.top, maxY))}px`;
+    }
+
+    /* =========================
+     *  星空生成
+     * ========================= */
+    function buildStars() {
+      const layer = document.getElementById("starsLayer");
+      const count = Math.min(72, Math.max(36, Math.floor(window.innerWidth / 14)));
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < count; i++) {
+        const s = document.createElement("span");
+        s.className = "star";
+        const size = (Math.random() * 2.4 + 1).toFixed(1);
+        s.style.width = `${size}px`;
+        s.style.height = `${size}px`;
+        s.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+        s.style.top = `${(Math.random() * 72).toFixed(2)}%`;
+        s.style.setProperty("--dur", `${(Math.random() * 3 + 2).toFixed(2)}s`);
+        s.style.setProperty("--delay", `${(Math.random() * 3).toFixed(2)}s`);
+        frag.appendChild(s);
+      }
+      layer.appendChild(frag);
+    }
+
+    /* =========================
+     *  純 Canvas 飄雪動畫
+     * ========================= */
+    const snowCanvas = document.getElementById("snowCanvas");
+    const snowCtx = snowCanvas.getContext("2d");
+    let snowFlakes = [];
+
+    function resizeCanvases() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      [snowCanvas, confettiCanvas].forEach((c) => {
+        c.width = w * dpr;
+        c.height = h * dpr;
+        c.style.width = `${w}px`;
+        c.style.height = `${h}px`;
+      });
+
+      snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const targetCount = Math.min(68, Math.max(32, Math.floor(w / 16)));
+      if (snowFlakes.length === 0) {
+        snowFlakes = Array.from({ length: targetCount }, () => createSnowFlake(w, h, true));
+      }
+      clampFloatingNoBtn();
+    }
+
+    function createSnowFlake(w, h, randomY) {
+      return {
+        x: Math.random() * w,
+        y: randomY ? Math.random() * h : -10,
+        r: Math.random() * 2.6 + 1.1,
+        vy: Math.random() * 0.85 + 0.35,
+        vx: (Math.random() - 0.5) * 0.35,
+        phase: Math.random() * Math.PI * 2,
+        alpha: Math.random() * 0.5 + 0.35
+      };
+    }
+
+    function drawSnow() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      snowCtx.clearRect(0, 0, w, h);
+
+      for (let i = 0; i < snowFlakes.length; i++) {
+        const f = snowFlakes[i];
+        f.phase += 0.015;
+        f.x += f.vx + Math.sin(f.phase) * 0.25;
+        f.y += f.vy;
+
+        if (f.y > h + 8) {
+          snowFlakes[i] = createSnowFlake(w, h, false);
+          continue;
+        }
+        if (f.x < -8) f.x = w + 6;
+        if (f.x > w + 8) f.x = -6;
+
+        snowCtx.beginPath();
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(255, 250, 240, ${f.alpha})`;
+        snowCtx.fill();
+      }
+      requestAnimationFrame(drawSnow);
+    }
+
+    /* =========================
+     *  純 Canvas 慶祝紙碎動畫
+     * ========================= */
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const confettiCtx = confettiCanvas.getContext("2d");
+    const confettiColors = ["#e04f4f", "#27b976", "#ffd166", "#ff8a3d", "#fff5e4", "#7ce8ff"];
+    let confettiPieces = [];
+    let confettiRaf = null;
+
+    function launchConfettiBurst(scale = 1) {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const count = Math.floor(110 * scale);
+
+      for (let i = 0; i < count; i++) {
+        const fromSide = i % 3;
+        const startX = fromSide === 0 ? w * 0.16 : fromSide === 1 ? w * 0.84 : w * 0.5;
+        const startY = fromSide === 2 ? h * 0.28 : h * 0.56;
+        const spreadAngle =
+          fromSide === 0 ? -Math.PI / 3 + (Math.random() - 0.5) * 0.9 :
+          fromSide === 1 ? (-2 * Math.PI) / 3 + (Math.random() - 0.5) * 0.9 :
+          -Math.PI / 2 + (Math.random() - 0.5) * 1.6;
+        const speed = (Math.random() * 8 + 5.5) * (scale === 1 ? 1 : 0.9);
+
+        confettiPieces.push({
+          x: startX + (Math.random() - 0.5) * 40,
+          y: startY + (Math.random() - 0.5) * 30,
+          w: Math.random() * 9 + 5,
+          h: Math.random() * 5 + 4,
+          vx: Math.cos(spreadAngle) * speed,
+          vy: Math.sin(spreadAngle) * speed - 2.2,
+          gravity: Math.random() * 0.11 + 0.15,
+          drag: 0.985,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.24,
+          color: confettiColors[i % confettiColors.length],
+          alpha: 1,
+          life: 0,
+          maxLife: Math.floor(Math.random() * 110 + 160),
+          shape: i % 4 === 0 ? "circle" : "rect"
+        });
+      }
+
+      if (!confettiRaf) {
+        confettiRaf = requestAnimationFrame(drawConfetti);
+      }
+    }
+
+    function drawConfetti() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      confettiCtx.clearRect(0, 0, w, h);
+
+      confettiPieces = confettiPieces.filter((p) => {
+        p.life += 1;
+        p.vx *= p.drag;
+        p.vy = p.vy * p.drag + p.gravity;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vRot;
+
+        const fadeStart = p.maxLife * 0.72;
+        if (p.life > fadeStart) {
+          p.alpha = Math.max(0, 1 - (p.life - fadeStart) / (p.maxLife - fadeStart));
+        }
+
+        confettiCtx.save();
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate(p.rot);
+        confettiCtx.globalAlpha = p.alpha;
+        confettiCtx.fillStyle = p.color;
+
+        if (p.shape === "circle") {
+          confettiCtx.beginPath();
+          confettiCtx.arc(0, 0, p.w * 0.38, 0, Math.PI * 2);
+          confettiCtx.fill();
+        } else {
+          confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        }
+        confettiCtx.restore();
+
+        return p.life < p.maxLife && p.y < h + 40;
+      });
+
+      if (confettiPieces.length > 0) {
+        confettiRaf = requestAnimationFrame(drawConfetti);
+      } else {
+        confettiRaf = null;
+        confettiCtx.clearRect(0, 0, w, h);
+      }
+    }
+
+    function stopConfetti() {
+      if (confettiRaf) {
+        cancelAnimationFrame(confettiRaf);
+        confettiRaf = null;
+      }
+      confettiPieces = [];
+      confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+
+    /* 啟動 */
+    window.addEventListener("resize", resizeCanvases);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", clampFloatingNoBtn);
+    }
+    buildStars();
+    initContent();
+    resizeCanvases();
+    requestAnimationFrame(drawSnow);
+  </script>
+</body>
+</html>
