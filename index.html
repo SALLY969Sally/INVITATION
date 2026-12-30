@@ -235,6 +235,17 @@
       position: absolute;
     }
 
+    .card.card-shake {
+      animation: cardImpactShake 0.32s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes cardImpactShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-7px, 2px) rotate(-0.8deg); }
+      45% { transform: translate(6px, -2px) rotate(0.7deg); }
+      70% { transform: translate(-3px, 1px) rotate(-0.4deg); }
+    }
+
     /* 成功頁若遇超矮螢幕，只喺卡片內部順暢捲動，外圍背景唔爆版 */
     .card.celebration-card {
       justify-content: flex-start;
@@ -537,19 +548,172 @@
       box-shadow: 0 4px 16px rgba(255, 138, 61, 0.15);
     }
 
-    /* SVG 營地插圖 */
+    /* SVG 營地插圖＋可愛互動小萌獸並排區 */
+    .scene-and-mascot {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: clamp(6px, 2vw, 12px);
+      width: 100%;
+      margin: 4px auto 6px;
+    }
+
     .scene-wrap {
-      width: min(215px, 55vw);
-      margin: 2px auto 6px;
+      flex: 1 1 auto;
+      max-width: 210px;
+      min-width: 0;
       filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.32));
     }
 
     .scene-wrap.celebrate {
       width: min(176px, 46vw);
+      max-width: 185px;
       margin: 2px auto 4px;
       cursor: pointer;
     }
 
+    /* 可點擊小萌獸按鈕 */
+    .mascot-btn {
+      position: relative;
+      flex: 0 0 auto;
+      width: clamp(82px, 22vw, 98px);
+      height: clamp(88px, 23vw, 102px);
+      padding: 0;
+      margin: 0 0 2px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      touch-action: manipulation;
+      outline: none;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.38));
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease, filter 0.2s ease;
+    }
+
+    .mascot-btn::before {
+      content: "";
+      position: absolute;
+      inset: 18% 8% 6%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 222, 138, 0.34) 0%, rgba(255, 168, 92, 0.08) 55%, rgba(255, 168, 92, 0) 76%);
+      z-index: -1;
+      animation: mascotGlow 2.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes mascotGlow {
+      0% { transform: scale(0.92); opacity: 0.65; }
+      100% { transform: scale(1.1); opacity: 1; }
+    }
+
+    .mascot-btn:hover,
+    .mascot-btn:focus-visible {
+      transform: translateY(-4px) scale(1.06);
+      filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.44)) drop-shadow(0 0 12px rgba(255, 214, 130, 0.4));
+    }
+
+    .mascot-btn:active {
+      transform: scale(0.92);
+    }
+
+    .mascot-svg-slot {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transform-origin: center 88%;
+      animation: mascotIdleBob 2.6s ease-in-out infinite;
+    }
+
+    @keyframes mascotIdleBob {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-4px) rotate(-2.5deg); }
+      50% { transform: translateY(0) rotate(0deg); }
+      75% { transform: translateY(-3px) rotate(2.5deg); }
+    }
+
+    .mascot-tip {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #fff7e6;
+      color: #2c1b0e;
+      font-family: var(--font-main);
+      font-size: 0.68rem;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      border: 1.5px solid #ffd166;
+      pointer-events: none;
+      animation: tipFloat 1.9s ease-in-out infinite alternate;
+    }
+
+    .mascot-tip::after {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      width: 7px;
+      height: 7px;
+      background: #fff7e6;
+      border-right: 1.5px solid #ffd166;
+      border-bottom: 1.5px solid #ffd166;
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    @keyframes tipFloat {
+      0% { transform: translateX(-50%) translateY(0); }
+      100% { transform: translateX(-50%) translateY(-4px); }
+    }
+
+    /* 飛踢演出專用角色、氣泡、漫畫爆點 */
+    .kick-actor {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 96px;
+      height: 96px;
+      z-index: 170;
+      pointer-events: none;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.45));
+    }
+
+    .kick-actor-inner {
+      width: 100%;
+      height: 100%;
+    }
+
+    .kick-bubble {
+      position: fixed;
+      z-index: 175;
+      padding: 6px 12px;
+      border-radius: 16px;
+      background: #fffaf0;
+      color: #2b180b;
+      font-family: var(--font-main);
+      font-size: 0.82rem;
+      font-weight: 900;
+      white-space: nowrap;
+      border: 2px solid #ffb347;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.36);
+      pointer-events: none;
+    }
+
+    .kick-burst {
+      position: fixed;
+      width: 112px;
+      height: 112px;
+      z-index: 168;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.2);
+      opacity: 0;
+    }
+
+    /* 營火與燈泡動畫 */
     .flame-outer {
       transform-origin: 120px 118px;
       animation: flicker 0.55s ease-in-out infinite alternate;
@@ -574,9 +738,9 @@
     }
 
     .mood-pill {
-      font-size: 1.48rem;
+      font-size: 1.44rem;
       line-height: 1;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       display: inline-block;
     }
 
@@ -592,7 +756,7 @@
 
     h1.invite-title {
       margin: 0 0 8px;
-      font-size: clamp(1.32rem, 5vw, 1.78rem);
+      font-size: clamp(1.3rem, 4.9vw, 1.74rem);
       font-weight: 900;
       line-height: 1.38;
       color: var(--cream);
@@ -602,7 +766,7 @@
 
     .invite-sub {
       margin: 0 0 10px;
-      font-size: clamp(0.88rem, 3.5vw, 0.96rem);
+      font-size: clamp(0.86rem, 3.4vw, 0.95rem);
       line-height: 1.5;
       color: var(--muted);
       transition: opacity 0.3s ease;
@@ -637,6 +801,13 @@
       min-height: 58px;
       position: relative;
       flex-wrap: nowrap;
+    }
+
+    .no-spacer {
+      display: inline-block;
+      flex-shrink: 0;
+      visibility: hidden;
+      pointer-events: none;
     }
 
     button.action-btn {
@@ -1079,7 +1250,9 @@
     @media (max-height: 700px) {
       .card { padding: 14px 16px; }
       .gift-box-btn { width: min(172px, 48vw); }
-      .scene-wrap { width: 162px; margin-bottom: 4px; }
+      .scene-wrap { max-width: 158px; }
+      .mascot-btn { width: 72px; height: 78px; }
+      .mascot-tip { font-size: 0.62rem; top: -10px; padding: 2px 7px; }
       .scene-wrap.celebrate { width: 132px; }
       .event-chip { margin-bottom: 10px; }
       .contract-box { padding: 9px 11px; margin-bottom: 9px; font-size: 0.8rem; }
@@ -1090,10 +1263,11 @@
     @media (prefers-reduced-motion: reduce) {
       .star, .ambient-glow, .moon-icon, .gift-svg, .gift-box-btn::before,
       .gift-sparkle, .gift-hint, .flame-outer, .flame-inner, .bulb-a, .bulb-b,
-      #yesBtn.takeover, .mood-pop, #noBtn.dodge-bounce {
+      #yesBtn.takeover, .mood-pop, #noBtn.dodge-bounce, .mascot-svg-slot,
+      .mascot-tip, .mascot-btn::before, .card.card-shake {
         animation: none !important;
       }
-      .card, #yesBtn, #noBtn, .gift-lid {
+      .card, #yesBtn, #noBtn, .gift-lid, .mascot-btn {
         transition-duration: 0.15s !important;
       }
     }
@@ -1239,64 +1413,63 @@
       <p class="gift-hint" id="giftHint">撳一下拆開睇下係咩 🎁</p>
     </section>
 
-    <!-- 畫面二：聖誕惡搞邀請卡 -->
+    <!-- 畫面二：聖誕惡搞邀請卡（含可點擊小萌獸！） -->
     <section class="card hidden" id="inviteCard" aria-live="polite">
       <div class="badge" id="promiseBadge">✨ Tedman、Charlie 和 你 的星空約定</div>
 
-      <div class="scene-wrap" aria-hidden="true">
-        <svg viewBox="0 0 240 140" width="100%" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <radialGradient id="fireHalo" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#ffb347" stop-opacity="0.58" />
-              <stop offset="100%" stop-color="#ff7a2b" stop-opacity="0" />
-            </radialGradient>
-            <linearGradient id="tentSide" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#e35656" />
-              <stop offset="100%" stop-color="#b83131" />
-            </linearGradient>
-          </defs>
+      <div class="scene-and-mascot">
+        <div class="scene-wrap" aria-hidden="true">
+          <svg viewBox="0 0 232 140" width="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="fireHalo" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffb347" stop-opacity="0.58" />
+                <stop offset="100%" stop-color="#ff7a2b" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="tentSide" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#e35656" />
+                <stop offset="100%" stop-color="#b83131" />
+              </linearGradient>
+            </defs>
 
-          <ellipse cx="120" cy="126" rx="108" ry="11" fill="#e9f2fb" opacity="0.22" />
+            <ellipse cx="116" cy="126" rx="104" ry="11" fill="#e9f2fb" opacity="0.22" />
 
-          <rect x="44" y="108" width="8" height="14" rx="2" fill="#5c3a21" />
-          <polygon points="16,110 48,68 80,110" fill="#176d49" />
-          <polygon points="22,88 48,50 74,88" fill="#1f8558" />
-          <polygon points="28,66 48,30 68,66" fill="#299d69" />
-          <polygon points="48,18 51,25 58,26 53,31 54,38 48,34 42,38 43,31 38,26 45,25" fill="#ffd166" />
-          <circle class="bulb-a" cx="38" cy="60" r="2.7" fill="#ffcf56" />
-          <circle class="bulb-b" cx="56" cy="64" r="2.7" fill="#ff6b6b" />
-          <circle class="bulb-b" cx="34" cy="84" r="2.8" fill="#7ce8ff" />
-          <circle class="bulb-a" cx="62" cy="88" r="2.8" fill="#ffcf56" />
-          <circle class="bulb-a" cx="46" cy="102" r="2.8" fill="#ff6b6b" />
+            <!-- 聖誕樹 -->
+            <rect x="44" y="108" width="8" height="14" rx="2" fill="#5c3a21" />
+            <polygon points="16,110 48,68 80,110" fill="#176d49" />
+            <polygon points="22,88 48,50 74,88" fill="#1f8558" />
+            <polygon points="28,66 48,30 68,66" fill="#299d69" />
+            <polygon points="48,18 51,25 58,26 53,31 54,38 48,34 42,38 43,31 38,26 45,25" fill="#ffd166" />
+            <circle class="bulb-a" cx="38" cy="60" r="2.7" fill="#ffcf56" />
+            <circle class="bulb-b" cx="56" cy="64" r="2.7" fill="#ff6b6b" />
+            <circle class="bulb-b" cx="34" cy="84" r="2.8" fill="#7ce8ff" />
+            <circle class="bulb-a" cx="62" cy="88" r="2.8" fill="#ffcf56" />
+            <circle class="bulb-a" cx="46" cy="102" r="2.8" fill="#ff6b6b" />
 
-          <polygon points="130,121 174,46 218,121" fill="url(#tentSide)" stroke="#fff3e0" stroke-width="2" stroke-linejoin="round" />
-          <polygon points="154,121 174,72 194,121" fill="#ffce73" />
-          <line x1="174" y1="72" x2="174" y2="121" stroke="#b83131" stroke-width="2" />
-          <line x1="174" y1="46" x2="174" y2="34" stroke="#ffe7ba" stroke-width="1.8" />
-          <polygon points="174,34 190,39 174,44" fill="#ffc15a" />
+            <!-- 紅帳篷 -->
+            <polygon points="134,121 178,46 222,121" fill="url(#tentSide)" stroke="#fff3e0" stroke-width="2" stroke-linejoin="round" />
+            <polygon points="158,121 178,72 198,121" fill="#ffce73" />
+            <line x1="178" y1="72" x2="178" y2="121" stroke="#b83131" stroke-width="2" />
+            <line x1="178" y1="46" x2="178" y2="34" stroke="#ffe7ba" stroke-width="1.8" />
+            <polygon points="178,34 194,39 178,44" fill="#ffc15a" />
 
-          <g transform="translate(198,94)">
-            <ellipse cx="10" cy="21" rx="8" ry="7" fill="#fff7ee" />
-            <circle cx="10" cy="12" r="6.5" fill="#fff7ee" />
-            <ellipse cx="7" cy="4" rx="2.3" ry="5.5" transform="rotate(-12 7 4)" fill="#fff7ee" />
-            <ellipse cx="13" cy="4" rx="2.3" ry="5.5" transform="rotate(12 13 4)" fill="#fff7ee" />
-            <rect x="4" y="16" width="12" height="3.2" rx="1.6" fill="#e04f4f" />
-            <circle cx="8" cy="11.5" r="1" fill="#2b2b2b" />
-            <circle cx="12" cy="11.5" r="1" fill="#2b2b2b" />
-            <circle cx="6.2" cy="13.2" r="1.1" fill="#ffb3b3" opacity="0.8" />
-            <circle cx="13.8" cy="13.2" r="1.1" fill="#ffb3b3" opacity="0.8" />
-          </g>
+            <!-- 營火 -->
+            <circle cx="118" cy="108" r="32" fill="url(#fireHalo)" />
+            <rect x="102" y="116" width="32" height="6" rx="3" transform="rotate(-12 118 119)" fill="#6e4122" />
+            <rect x="102" y="116" width="32" height="6" rx="3" transform="rotate(12 118 119)" fill="#8c542c" />
+            <path class="flame-outer" d="M120,82 C131,94 134,107 128,116 C124,121 116,121 112,116 C106,107 109,94 120,82 Z" fill="#ff7b2b" />
+            <path class="flame-inner" d="M120,94 C126,101 127,110 124,116 C122,119 118,119 116,116 C113,110 114,101 120,94 Z" fill="#ffd966" />
+            <circle cx="100" cy="122" r="3.4" fill="#8b99ab" />
+            <circle cx="109" cy="125" r="3" fill="#708094" />
+            <circle cx="127" cy="125" r="3.2" fill="#8b99ab" />
+            <circle cx="136" cy="122" r="3" fill="#708094" />
+          </svg>
+        </div>
 
-          <circle cx="120" cy="108" r="32" fill="url(#fireHalo)" />
-          <rect x="104" y="116" width="32" height="6" rx="3" transform="rotate(-12 120 119)" fill="#6e4122" />
-          <rect x="104" y="116" width="32" height="6" rx="3" transform="rotate(12 120 119)" fill="#8c542c" />
-          <path class="flame-outer" d="M120,82 C131,94 134,107 128,116 C124,121 116,121 112,116 C106,107 109,94 120,82 Z" fill="#ff7b2b" />
-          <path class="flame-inner" d="M120,94 C126,101 127,110 124,116 C122,119 118,119 116,116 C113,110 114,101 120,94 Z" fill="#ffd966" />
-          <circle cx="102" cy="122" r="3.4" fill="#8b99ab" />
-          <circle cx="111" cy="125" r="3" fill="#708094" />
-          <circle cx="129" cy="125" r="3.2" fill="#8b99ab" />
-          <circle cx="138" cy="122" r="3" fill="#708094" />
-        </svg>
+        <!-- 互動小萌獸（撳佢就會跳出去踢走「唔啦」！） -->
+        <button type="button" class="mascot-btn" id="mascotBtn" aria-label="撳一下可愛小動物幫手踢走唔去">
+          <span class="mascot-tip" id="mascotTip">撳我？</span>
+          <span class="mascot-svg-slot" id="mascotSvgSlot"></span>
+        </button>
       </div>
 
       <span class="mood-pill" id="moodEmoji" aria-hidden="true">⛺</span>
@@ -1419,10 +1592,11 @@
 
   <script>
     /* =====================================================================
-     *  CONFIG 設定區：所有預設文字、發起人、日期選項、音樂開關與 WhatsApp
+     *  CONFIG 設定區：所有預設文字、小萌獸、發起人、日期選項與 WhatsApp
      *  網址參數（可覆蓋 CONFIG）：
      *    ?name=阿明
      *    ?hosts=Tedman、Charlie
+     *    ?pet=bunny   （支援 bunny / pig / dragon）
      *    ?event=12月25日大帽山露營
      *    ?dates=12月24日,12月25日,12月26日,再夾日子
      *    ?wa=85291234567
@@ -1434,6 +1608,34 @@
       // 預設對象花名（若網址有 ?name= 會自動覆蓋，開場亦會問對方叫咩名）
       recipientName: "",
 
+      // 預設可愛小動物："bunny"（兔仔）| "pig"（豬仔）| "dragon"（小萌龍）
+      mascot: "bunny",
+
+      // 三隻小動物對應文案（撳佢或者逃跑完最後一次，都會衝出嚟踢飛「唔啦」）
+      mascots: {
+        bunny: {
+          name: "兔兔",
+          tip: "撳我？",
+          kickShout: "兔兔飛踢！唔准唔去！💨",
+          afterTitle: "連兔兔都睇唔過眼喇！🐰",
+          afterMood: "🐰"
+        },
+        pig: {
+          name: "小豬仔",
+          tip: "撳我？",
+          kickShout: "豬豬飛踢！踢走唔去！💨",
+          afterTitle: "小豬仔話一定要你去呀！🐷",
+          afterMood: "🐷"
+        },
+        dragon: {
+          name: "小萌龍",
+          tip: "撳我？",
+          kickShout: "神龍飛踢！踢飛唔去！💨",
+          afterTitle: "小萌龍親自幫你決定喇！🐲",
+          afterMood: "🐲"
+        }
+      },
+
       // 聖誕禮物盒開場文案
       giftTitleFallback: "你收到一份聖誕秘密禮物！",
       giftHint: "撳一下拆開睇下係咩 🎁",
@@ -1442,7 +1644,7 @@
       eventSubtitle: "包埋營火、星空同熱朱古力，唔去真係走寶 ✨",
       eventDetails: "待定（總之跟住我就得）",
 
-      // 「唔啦」最多逃跑幾次；第 7 次觸發時「一定去」會完全霸屏
+      // 「唔啦」最多逃跑幾次；第 7 次觸發時小動物會踢走「唔啦」，成個畫面變「一定去」
       maxDodges: 7,
 
       // 「一定去」按鈕與全螢幕過場設定
@@ -1489,6 +1691,136 @@
     };
 
     /* =========================
+     *  三隻原創可愛 SVG 小動物（無固定 gradient id，唔會衝突）
+     *  預設輕微面向右邊；踢向左邊時用 scaleX(-1) 反轉即可
+     * ========================= */
+    const MASCOT_SVGS = {
+      bunny: `
+        <svg viewBox="0 0 110 110" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- 地面軟影 -->
+          <ellipse cx="52" cy="100" rx="28" ry="6" fill="#040b18" opacity="0.32" />
+          <!-- 圓轆轆尾仔 -->
+          <circle cx="24" cy="79" r="9.5" fill="#fffaf3" stroke="#d8c4b2" stroke-width="2" />
+          <!-- 企起嘅兔耳 -->
+          <ellipse cx="44" cy="24" rx="8.5" ry="20" transform="rotate(-10 44 24)" fill="#fffaf3" stroke="#d8c4b2" stroke-width="2" />
+          <ellipse cx="44.5" cy="25" rx="4.2" ry="12.5" transform="rotate(-10 44.5 25)" fill="#ffc2cf" />
+          <!-- 微歪兔耳 -->
+          <ellipse cx="64" cy="25" rx="8.5" ry="19" transform="rotate(14 64 25)" fill="#fffaf3" stroke="#d8c4b2" stroke-width="2" />
+          <ellipse cx="63.5" cy="26" rx="4.2" ry="12" transform="rotate(14 63.5 26)" fill="#ffc2cf" />
+          <!-- 後腳 -->
+          <ellipse cx="41" cy="93" rx="9" ry="6" fill="#fff7ee" stroke="#d8c4b2" stroke-width="2" />
+          <!-- 肥嘟嘟身仔 -->
+          <ellipse cx="52" cy="77" rx="25" ry="21" fill="#fffaf3" stroke="#d8c4b2" stroke-width="2" />
+          <ellipse cx="55" cy="79" rx="14" ry="12" fill="#ffffff" opacity="0.8" />
+          <!-- 踢出嘅可愛腳仔 -->
+          <ellipse cx="68" cy="92" rx="10" ry="6.2" transform="rotate(-8 68 92)" fill="#fffaf3" stroke="#d8c4b2" stroke-width="2" />
+          <circle cx="71" cy="92" r="2.2" fill="#ffc2cf" />
+          <!-- 頭仔 -->
+          <ellipse cx="55" cy="49" rx="25" ry="21" fill="#fffaf3" stroke="#d8c4b2" stroke-width="2" />
+          <!-- 紅色聖誕頸巾 -->
+          <path d="M34 64 Q55 72 76 63 L75 70 Q55 79 34 71 Z" fill="#e04f4f" stroke="#a62e2e" stroke-width="1.5" stroke-linejoin="round" />
+          <path d="M38 69 L30 84 L39 85 L44 71 Z" fill="#e04f4f" stroke="#a62e2e" stroke-width="1.4" stroke-linejoin="round" />
+          <rect x="46" y="66.5" width="7" height="4.5" rx="1.5" fill="#ffd166" />
+          <!-- 圓碌碌手仔 -->
+          <ellipse cx="70" cy="77" rx="7" ry="5" transform="rotate(-18 70 77)" fill="#fffaf3" stroke="#d8c4b2" stroke-width="1.8" />
+          <!-- 閃亮大眼＋腮紅＋鼻嘴 -->
+          <circle cx="48" cy="48" r="3.6" fill="#2e2420" />
+          <circle cx="49.2" cy="46.7" r="1.3" fill="#ffffff" />
+          <circle cx="66" cy="48" r="3.6" fill="#2e2420" />
+          <circle cx="67.2" cy="46.7" r="1.3" fill="#ffffff" />
+          <ellipse cx="41.5" cy="54.5" rx="4.6" ry="2.8" fill="#ffb0be" opacity="0.78" />
+          <ellipse cx="71.5" cy="54.5" rx="4.6" ry="2.8" fill="#ffb0be" opacity="0.78" />
+          <ellipse cx="57.5" cy="52.5" rx="2.8" ry="2" fill="#f79bb0" />
+          <path d="M53.5 55.5 Q55.5 58.2 57.5 55.5 Q59.5 58.2 61.5 55.5" fill="none" stroke="#6c4d44" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      `,
+      pig: `
+        <svg viewBox="0 0 110 110" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- 地面軟影 -->
+          <ellipse cx="53" cy="100" rx="28" ry="6" fill="#040b18" opacity="0.32" />
+          <!-- 捲捲豬尾 -->
+          <path d="M26 78 C16 74 16 62 24 66 C28 68 23 73 28 73" fill="none" stroke="#f095ad" stroke-width="3.2" stroke-linecap="round" />
+          <!-- 腳仔 -->
+          <ellipse cx="41" cy="93" rx="8.5" ry="6" fill="#ff9fb6" stroke="#d4728a" stroke-width="2" />
+          <ellipse cx="67" cy="92" rx="9.5" ry="6.2" transform="rotate(-10 67 92)" fill="#ff9fb6" stroke="#d4728a" stroke-width="2" />
+          <!-- 圓碌碌粉紅身 -->
+          <ellipse cx="52" cy="76" rx="26" ry="21" fill="#ffc4d3" stroke="#d4728a" stroke-width="2" />
+          <ellipse cx="56" cy="79" rx="15" ry="12" fill="#ffe1e9" opacity="0.85" />
+          <!-- 尖尖豬耳 -->
+          <path d="M31 44 L28 24 L46 34 Z" fill="#ffc4d3" stroke="#d4728a" stroke-width="2" stroke-linejoin="round" />
+          <path d="M33 40 L31 29 L42 35 Z" fill="#ff95af" />
+          <path d="M77 44 L80 24 L62 34 Z" fill="#ffc4d3" stroke="#d4728a" stroke-width="2" stroke-linejoin="round" />
+          <path d="M75 40 L77 29 L66 35 Z" fill="#ff95af" />
+          <!-- 頭仔 -->
+          <ellipse cx="55" cy="49" rx="26" ry="22" fill="#ffc4d3" stroke="#d4728a" stroke-width="2" />
+          <!-- 迷你聖誕帽 -->
+          <path d="M40 31 Q52 10 74 17 Q68 26 70 30 Z" fill="#e04f4f" stroke="#a62e2e" stroke-width="1.6" stroke-linejoin="round" />
+          <rect x="37" y="28" width="35" height="8" rx="4" fill="#fffaf3" stroke="#d8c4b2" stroke-width="1.5" />
+          <circle cx="76" cy="18" r="5.2" fill="#fffaf3" stroke="#d8c4b2" stroke-width="1.5" />
+          <!-- 手仔 -->
+          <ellipse cx="72" cy="76" rx="7" ry="5" transform="rotate(-15 72 76)" fill="#ffb0c5" stroke="#d4728a" stroke-width="1.8" />
+          <!-- 眼仔＋豬鼻＋腮紅 -->
+          <circle cx="46" cy="46" r="3.4" fill="#2e2024" />
+          <circle cx="47.2" cy="44.7" r="1.2" fill="#ffffff" />
+          <circle cx="67" cy="46" r="3.4" fill="#2e2024" />
+          <circle cx="68.2" cy="44.7" r="1.2" fill="#ffffff" />
+          <ellipse cx="38.5" cy="52.5" rx="4.5" ry="2.6" fill="#ff7fa0" opacity="0.6" />
+          <ellipse cx="74" cy="52.5" rx="4.5" ry="2.6" fill="#ff7fa0" opacity="0.6" />
+          <ellipse cx="57" cy="54" rx="9" ry="6.2" fill="#ff96b1" stroke="#d4728a" stroke-width="1.6" />
+          <ellipse cx="53.8" cy="54" rx="1.6" ry="2.3" fill="#8f3850" />
+          <ellipse cx="60.2" cy="54" rx="1.6" ry="2.3" fill="#8f3850" />
+          <path d="M53 62.5 Q57 65.5 61 62.5" fill="none" stroke="#8f3850" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      `,
+      dragon: `
+        <svg viewBox="0 0 110 110" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- 地面軟影 -->
+          <ellipse cx="53" cy="100" rx="29" ry="6" fill="#040b18" opacity="0.32" />
+          <!-- 小龍尾 -->
+          <path d="M31 82 Q12 80 14 66 Q20 69 27 74 Z" fill="#3bbd83" stroke="#1e754f" stroke-width="2" stroke-linejoin="round" />
+          <polygon points="14,66 10,59 19,63" fill="#ffd166" stroke="#c98e1e" stroke-width="1.2" stroke-linejoin="round" />
+          <!-- 迷你小翅 -->
+          <path d="M32 62 Q17 48 22 41 Q30 46 39 56 Z" fill="#ff9f43" stroke="#b86014" stroke-width="1.8" stroke-linejoin="round" />
+          <!-- 背刺 -->
+          <polygon points="34,47 26,42 35,38" fill="#ffd166" stroke="#c98e1e" stroke-width="1.4" stroke-linejoin="round" />
+          <polygon points="32,59 24,57 32,51" fill="#ffd166" stroke="#c98e1e" stroke-width="1.4" stroke-linejoin="round" />
+          <!-- 腳仔 -->
+          <ellipse cx="42" cy="93" rx="9" ry="6" fill="#3bbd83" stroke="#1e754f" stroke-width="2" />
+          <ellipse cx="68" cy="92" rx="10" ry="6.2" transform="rotate(-8 68 92)" fill="#4ed197" stroke="#1e754f" stroke-width="2" />
+          <!-- 圓身＋奶黃肚皮 -->
+          <ellipse cx="52" cy="77" rx="24" ry="20" fill="#4ed197" stroke="#1e754f" stroke-width="2" />
+          <ellipse cx="56" cy="79" rx="14" ry="12" fill="#fff0bf" stroke="#e5c573" stroke-width="1.5" />
+          <!-- 紅色小頸巾 -->
+          <path d="M35 63 Q55 71 75 62 L74 69 Q55 78 35 70 Z" fill="#e04f4f" stroke="#a62e2e" stroke-width="1.5" stroke-linejoin="round" />
+          <path d="M39 68 L31 82 L39 83 L44 70 Z" fill="#e04f4f" stroke="#a62e2e" stroke-width="1.4" stroke-linejoin="round" />
+          <!-- 頭仔＋金色小角 -->
+          <path d="M40 31 L34 15 L48 25 Z" fill="#ffd166" stroke="#c98e1e" stroke-width="1.8" stroke-linejoin="round" />
+          <path d="M68 31 L74 15 L60 25 Z" fill="#ffd166" stroke="#c98e1e" stroke-width="1.8" stroke-linejoin="round" />
+          <ellipse cx="55" cy="48" rx="25" ry="21" fill="#4ed197" stroke="#1e754f" stroke-width="2" />
+          <!-- 手仔 -->
+          <ellipse cx="70" cy="76" rx="7" ry="5" transform="rotate(-18 70 76)" fill="#4ed197" stroke="#1e754f" stroke-width="1.8" />
+          <!-- 大眼＋腮紅＋笑咀 -->
+          <circle cx="48" cy="47" r="3.6" fill="#1b3027" />
+          <circle cx="49.2" cy="45.7" r="1.3" fill="#ffffff" />
+          <circle cx="67" cy="47" r="3.6" fill="#1b3027" />
+          <circle cx="68.2" cy="45.7" r="1.3" fill="#ffffff" />
+          <ellipse cx="41" cy="53" rx="4.5" ry="2.6" fill="#ffb0a0" opacity="0.72" />
+          <ellipse cx="73" cy="53" rx="4.5" ry="2.6" fill="#ffb0a0" opacity="0.72" />
+          <circle cx="54.5" cy="52" r="1.2" fill="#1e754f" />
+          <circle cx="60.5" cy="52" r="1.2" fill="#1e754f" />
+          <path d="M51 56 Q57.5 62 64 56" fill="none" stroke="#1e5e41" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      `
+    };
+
+    const IMPACT_BURST_SVG = `
+      <svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <polygon points="60,4 72,36 106,22 86,52 118,64 84,74 102,104 68,88 58,116 48,86 16,102 36,72 4,58 36,48 18,18 50,36" fill="#ffd166" stroke="#ff7a2b" stroke-width="4" stroke-linejoin="round" />
+        <polygon points="60,24 68,46 90,38 78,56 96,64 74,70 84,90 64,78 58,96 52,76 32,88 44,68 24,60 44,52 34,34 54,46" fill="#fff8d6" />
+      </svg>
+    `;
+
+    /* =========================
      *  讀取網址參數（純文字安全解析）
      * ========================= */
     const urlParams = new URLSearchParams(window.location.search);
@@ -1497,7 +1829,17 @@
     const paramEvent = (urlParams.get("event") || "").trim().slice(0, 48);
     const paramDatesRaw = (urlParams.get("dates") || "").trim();
     const paramWa = (urlParams.get("wa") || "").replace(/\D/g, "");
+    const paramPetRaw = (urlParams.get("pet") || "").trim().toLowerCase();
 
+    function resolveMascotKey(raw) {
+      if (raw === "pig" || raw === "piggy" || raw === "豬" || raw === "豬仔") return "pig";
+      if (raw === "dragon" || raw === "dino" || raw === "龍" || raw === "小龍") return "dragon";
+      if (raw === "bunny" || raw === "rabbit" || raw === "兔" || raw === "兔仔") return "bunny";
+      return CONFIG.mascots[CONFIG.mascot] ? CONFIG.mascot : "bunny";
+    }
+
+    const activeMascotKey = resolveMascotKey(paramPetRaw);
+    const activeMascot = CONFIG.mascots[activeMascotKey];
     const activeHosts = paramHosts || CONFIG.hosts.trim();
     const activeEventDetails = paramEvent || CONFIG.eventDetails;
     const activeWaNumber = paramWa || CONFIG.whatsappNumber.replace(/\D/g, "");
@@ -1525,17 +1867,17 @@
       let barIndex = 0;
 
       // 柔和 F 大調冬夜星空 8 小節和弦＋旋律（單位：Hz）
-      const BEAT_SEC = 0.95; // 約 63 BPM，平靜紓壓
+      const BEAT_SEC = 0.95;
       const BAR_SEC = BEAT_SEC * 4;
       const SCORE = [
-        { bass: 174.61, pad: [261.63, 329.63, 440.00], mel: [[0, 523.25, 2.3], [1, 440.00, 1.9], [2, 349.23, 2.1], [3, 392.00, 1.9]] }, // Fmaj7
-        { bass: 110.00, pad: [261.63, 329.63, 392.00], mel: [[0, 659.25, 2.4], [1.5, 587.33, 1.6], [2, 523.25, 2.2], [3, 440.00, 1.9]] }, // Am7
-        { bass: 146.83, pad: [174.61, 220.00, 261.63], mel: [[0, 587.33, 2.2], [1, 523.25, 1.9], [2, 440.00, 2.2], [3, 349.23, 1.9]] }, // Dm7
-        { bass: 116.54, pad: [293.66, 349.23, 440.00], mel: [[0, 466.16, 2.1], [1, 440.00, 2.0], [2, 523.25, 2.5], [3.5, 440.00, 1.5]] }, // Bbmaj7
-        { bass: 98.00,  pad: [233.08, 293.66, 349.23], mel: [[0, 587.33, 2.1], [1, 466.16, 1.9], [2, 440.00, 2.1], [3, 392.00, 2.2]] }, // Gm7
-        { bass: 130.81, pad: [196.00, 220.00, 293.66], mel: [[0, 523.25, 2.2], [1, 392.00, 1.9], [2, 440.00, 2.0], [3, 523.25, 2.1]] }, // C6/9
-        { bass: 146.83, pad: [174.61, 220.00, 329.63], mel: [[0, 659.25, 2.3], [1, 587.33, 1.9], [2, 523.25, 2.1], [3, 440.00, 1.9]] }, // Dm9
-        { bass: 116.54, bass2: 130.81, pad: [293.66, 349.23, 440.00], pad2: [196.00, 293.66, 329.63], mel: [[0, 587.33, 2.1], [1, 523.25, 1.9], [2, 392.00, 2.7], [3, 523.25, 2.0]] } // Bbmaj7 -> Csus2
+        { bass: 174.61, pad: [261.63, 329.63, 440.00], mel: [[0, 523.25, 2.3], [1, 440.00, 1.9], [2, 349.23, 2.1], [3, 392.00, 1.9]] },
+        { bass: 110.00, pad: [261.63, 329.63, 392.00], mel: [[0, 659.25, 2.4], [1.5, 587.33, 1.6], [2, 523.25, 2.2], [3, 440.00, 1.9]] },
+        { bass: 146.83, pad: [174.61, 220.00, 261.63], mel: [[0, 587.33, 2.2], [1, 523.25, 1.9], [2, 440.00, 2.2], [3, 349.23, 1.9]] },
+        { bass: 116.54, pad: [293.66, 349.23, 440.00], mel: [[0, 466.16, 2.1], [1, 440.00, 2.0], [2, 523.25, 2.5], [3.5, 440.00, 1.5]] },
+        { bass: 98.00,  pad: [233.08, 293.66, 349.23], mel: [[0, 587.33, 2.1], [1, 466.16, 1.9], [2, 440.00, 2.1], [3, 392.00, 2.2]] },
+        { bass: 130.81, pad: [196.00, 220.00, 293.66], mel: [[0, 523.25, 2.2], [1, 392.00, 1.9], [2, 440.00, 2.0], [3, 523.25, 2.1]] },
+        { bass: 146.83, pad: [174.61, 220.00, 329.63], mel: [[0, 659.25, 2.3], [1, 587.33, 1.9], [2, 523.25, 2.1], [3, 440.00, 1.9]] },
+        { bass: 116.54, bass2: 130.81, pad: [293.66, 349.23, 440.00], pad2: [196.00, 293.66, 329.63], mel: [[0, 587.33, 2.1], [1, 523.25, 1.9], [2, 392.00, 2.7], [3, 523.25, 2.0]] }
       ];
 
       function ensureContext() {
@@ -1547,7 +1889,6 @@
           masterGain.gain.value = 0.85;
           masterGain.connect(ctx.destination);
 
-          // 暖色低通濾波器（令所有音色更圓潤舒服）
           const warmFilter = ctx.createBiquadFilter();
           warmFilter.type = "lowpass";
           warmFilter.frequency.value = 2300;
@@ -1558,7 +1899,6 @@
           musicGain.gain.value = 0.0001;
           musicGain.connect(warmFilter);
 
-          // 夢幻輕微空間回音（模仿星空 / 音樂盒餘韻）
           const delay = ctx.createDelay(1.0);
           delay.delayTime.value = 0.42;
           const delayFilter = ctx.createBiquadFilter();
@@ -1631,7 +1971,6 @@
         fundamental.type = "sine";
         fundamental.frequency.setValueAtTime(freq, start);
 
-        // 極柔和八度泛音，營造清脆平靜嘅八音盒 / 毛氈鋼琴質感
         const shimmer = ctx.createOscillator();
         shimmer.type = "sine";
         shimmer.frequency.setValueAtTime(freq * 2, start);
@@ -1665,7 +2004,6 @@
           bar.pad.forEach((f) => playPadVoice(f, now, BAR_SEC + 0.6, 0.022));
         }
 
-        // 溫柔主旋律音符
         bar.mel.forEach(([beatOffset, freq, dur]) => {
           playBellNote(freq, now + beatOffset * BEAT_SEC, dur, 0.092);
         });
@@ -1735,7 +2073,6 @@
           osc.start(now);
           osc.stop(now + 0.18);
         } else if (type === "openGift") {
-          // 拆禮物清脆上升閃光音
           [523.25, 659.25, 783.99, 1046.50, 1396.91].forEach((f, idx) => {
             const osc = ctx.createOscillator();
             const env = ctx.createGain();
@@ -1751,7 +2088,6 @@
             osc.stop(t + 0.68);
           });
         } else if (type === "dodge") {
-          // 逃跑可愛「波一聲」
           const osc = ctx.createOscillator();
           const env = ctx.createGain();
           osc.type = "sine";
@@ -1764,8 +2100,48 @@
           env.connect(sfxGain);
           osc.start(now);
           osc.stop(now + 0.16);
+        } else if (type === "jump") {
+          // 小萌獸跳起衝刺可愛「啾！」音
+          const osc = ctx.createOscillator();
+          const env = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(690, now + 0.16);
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(0.24, now + 0.02);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+          osc.connect(env);
+          env.connect(sfxGain);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        } else if (type === "kick") {
+          // 卡通飛踢「砰＋呼～」音
+          const thump = ctx.createOscillator();
+          const thumpEnv = ctx.createGain();
+          thump.type = "triangle";
+          thump.frequency.setValueAtTime(195, now);
+          thump.frequency.exponentialRampToValueAtTime(52, now + 0.15);
+          thumpEnv.gain.setValueAtTime(0.0001, now);
+          thumpEnv.gain.linearRampToValueAtTime(0.55, now + 0.01);
+          thumpEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+          thump.connect(thumpEnv);
+          thumpEnv.connect(sfxGain);
+          thump.start(now);
+          thump.stop(now + 0.22);
+
+          const swoosh = ctx.createOscillator();
+          const swooshEnv = ctx.createGain();
+          swoosh.type = "sine";
+          swoosh.frequency.setValueAtTime(920, now + 0.03);
+          swoosh.frequency.exponentialRampToValueAtTime(240, now + 0.34);
+          swooshEnv.gain.setValueAtTime(0.0001, now + 0.03);
+          swooshEnv.gain.linearRampToValueAtTime(0.24, now + 0.06);
+          swooshEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+          swoosh.connect(swooshEnv);
+          swooshEnv.connect(sfxGain);
+          swoosh.start(now + 0.03);
+          swoosh.stop(now + 0.4);
         } else if (type === "accept") {
-          // 溫暖成功和弦琶音
           [349.23, 440.00, 523.25, 659.25, 783.99, 1046.50].forEach((f, idx) => {
             const osc = ctx.createOscillator();
             const env = ctx.createGain();
@@ -1783,7 +2159,6 @@
         }
       }
 
-      // 切換去其他 App 時暫停排程，返嚟再溫柔接返
       document.addEventListener("visibilitychange", () => {
         if (!ctx) return;
         if (document.hidden) {
@@ -1833,6 +2208,9 @@
 
     const inviteCard = document.getElementById("inviteCard");
     const promiseBadge = document.getElementById("promiseBadge");
+    const mascotBtn = document.getElementById("mascotBtn");
+    const mascotTip = document.getElementById("mascotTip");
+    const mascotSvgSlot = document.getElementById("mascotSvgSlot");
     const moodEmoji = document.getElementById("moodEmoji");
     const inviteTitle = document.getElementById("inviteTitle");
     const inviteSubtitle = document.getElementById("inviteSubtitle");
@@ -1868,6 +2246,7 @@
     let isGiftOpening = false;
     let giftOpenTimer = null;
     let dodgeCount = 0;
+    let isKicking = false;
     let isTakeover = false;
     let isTransitioning = false;
     let isAccepted = false;
@@ -1875,6 +2254,9 @@
     let noHideTimer = null;
     let acceptTimer = null;
     let yesHideTimer = null;
+    let kickTimers = [];
+    let kickAnimations = [];
+    let activeKickEls = [];
 
     const noSizing = [
       { font: 0.98, py: 12, px: 22 },
@@ -1886,6 +2268,12 @@
       { font: 0.62, py: 5,  px: 10 }
     ];
     const yesScaleSteps = [1, 1.12, 1.24, 1.38, 1.54, 1.72, 1.92];
+
+    function renderMascot() {
+      mascotSvgSlot.innerHTML = MASCOT_SVGS[activeMascotKey] || MASCOT_SVGS.bunny;
+      mascotTip.textContent = activeMascot.tip || "撳我？";
+      mascotBtn.setAttribute("aria-label", `撳一下${activeMascot.name}，踢走唔去選擇`);
+    }
 
     function getDisplayName() {
       return currentRecipientName || "你";
@@ -2021,7 +2409,6 @@
       currentRecipientName = cleaned;
       updatePersonalizedCopy();
 
-      // 第一次互動：正式啟動平靜純音樂（如使用者冇主動關掉）
       audioEngine.startMusic();
       audioEngine.playSfx("tap");
 
@@ -2060,7 +2447,6 @@
       const safeBottom = parseFloat(cs.paddingBottom) || 0;
       const safeLeft = parseFloat(cs.paddingLeft) || 0;
 
-      // 頂部多留空間，避開右上角音樂／音效按鈕
       return {
         vw,
         vh,
@@ -2081,14 +2467,243 @@
       return null;
     }
 
-    function triggerVibration() {
+    function triggerVibration(ms = 30) {
       if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
-        try { navigator.vibrate(30); } catch (_) { /* 靜默忽略 */ }
+        try { navigator.vibrate(ms); } catch (_) { /* 靜默忽略 */ }
       }
     }
 
+    /* =========================
+     *  小萌獸飛踢踢走「唔啦」演出
+     * ========================= */
+    function clearKickEffects() {
+      kickTimers.forEach((id) => clearTimeout(id));
+      kickTimers = [];
+      kickAnimations.forEach((anim) => {
+        try { anim.cancel(); } catch (_) { /* 靜默忽略 */ }
+      });
+      kickAnimations = [];
+      activeKickEls.forEach((el) => el.remove());
+      activeKickEls = [];
+      inviteCard.classList.remove("card-shake");
+      mascotBtn.style.opacity = "";
+      mascotBtn.style.pointerEvents = "";
+    }
+
+    function scheduleKick(fn, ms) {
+      const id = setTimeout(fn, ms);
+      kickTimers.push(id);
+      return id;
+    }
+
+    function trackAnim(anim) {
+      if (anim) kickAnimations.push(anim);
+      return anim;
+    }
+
+    function triggerMascotKick(triggeredByMascot = false) {
+      if (currentScreen !== "invite" || isAccepted || isTakeover || isTransitioning || isKicking) return;
+      isKicking = true;
+      audioEngine.startMusic();
+
+      if (document.activeElement === noBtn) noBtn.blur();
+      if (document.activeElement === mascotBtn) mascotBtn.blur();
+
+      const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      // 鎖住「唔啦」按鈕，如果仲喺 btnRow 入面就留個隱形 spacer 費事「一定去」跳位
+      const noRect = noBtn.getBoundingClientRect();
+      const mascotRect = mascotBtn.getBoundingClientRect();
+
+      if (noBtn.parentElement !== document.body) {
+        const spacer = document.createElement("span");
+        spacer.className = "no-spacer";
+        spacer.style.width = `${noRect.width}px`;
+        spacer.style.height = `${noRect.height}px`;
+        noBtn.parentElement.replaceChild(spacer, noBtn);
+        document.body.appendChild(noBtn);
+      }
+
+      noBtn.classList.add("floating");
+      noBtn.style.transition = "none";
+      noBtn.style.left = `${noRect.left}px`;
+      noBtn.style.top = `${noRect.top}px`;
+      noBtn.style.width = `${noRect.width}px`;
+      noBtn.style.height = `${noRect.height}px`;
+      noBtn.style.pointerEvents = "none";
+      noBtn.style.zIndex = "155";
+      noBtn.setAttribute("aria-hidden", "true");
+
+      // 更新卡片文字營造戲劇感
+      inviteTitle.textContent = activeMascot.afterTitle;
+      moodEmoji.textContent = activeMascot.afterMood;
+      moodEmoji.classList.remove("mood-pop");
+      void moodEmoji.offsetWidth;
+      moodEmoji.classList.add("mood-pop");
+      inviteSubtitle.classList.add("fade-out-soft");
+      eventChip.classList.add("fade-out-soft");
+
+      // 簡化動畫模式：快速淡出「唔啦」並展開全螢幕「一定去」
+      if (prefersReduced || typeof Element.prototype.animate !== "function") {
+        audioEngine.playSfx("kick");
+        triggerVibration(40);
+        noBtn.classList.add("gone");
+        noBtn.style.display = "none";
+        isKicking = false;
+        activateTakeover(true);
+        return;
+      }
+
+      // 隱藏原位小動物，派出頂層固定定位飛行演員
+      mascotBtn.style.opacity = "0";
+      mascotBtn.style.pointerEvents = "none";
+
+      const noCenterX = noRect.left + noRect.width / 2;
+      const noCenterY = noRect.top + noRect.height / 2;
+      const kickDir = noCenterX >= vw / 2 ? 1 : -1; // 1 = 向右踢走；-1 = 向左踢走
+      const actorSize = 96;
+
+      const startX = mascotRect.width > 0 ? mascotRect.left + (mascotRect.width - actorSize) / 2 : vw * 0.5 - actorSize / 2;
+      const startY = mascotRect.height > 0 ? mascotRect.top + (mascotRect.height - actorSize) / 2 : vh * 0.25;
+
+      const targetXRaw = kickDir === 1 ? noRect.left - actorSize * 0.66 : noRect.right - actorSize * 0.34;
+      const targetX = Math.max(8, Math.min(vw - actorSize - 8, targetXRaw));
+      const targetY = Math.max(54, Math.min(vh - actorSize - 12, noCenterY - actorSize * 0.56));
+
+      const actor = document.createElement("div");
+      actor.className = "kick-actor";
+      const actorInner = document.createElement("div");
+      actorInner.className = "kick-actor-inner";
+      actorInner.innerHTML = MASCOT_SVGS[activeMascotKey] || MASCOT_SVGS.bunny;
+      actorInner.style.transform = kickDir === 1 ? "scaleX(1)" : "scaleX(-1)";
+      actor.appendChild(actorInner);
+      document.body.appendChild(actor);
+      activeKickEls.push(actor);
+
+      // 對話氣泡
+      const bubble = document.createElement("div");
+      bubble.className = "kick-bubble";
+      bubble.textContent = activeMascot.kickShout;
+      const bubbleLeft = Math.max(12, Math.min(vw - 188, targetX + actorSize / 2 - 76));
+      const bubbleTop = Math.max(58, targetY - 40);
+      bubble.style.left = `${bubbleLeft}px`;
+      bubble.style.top = `${bubbleTop}px`;
+      bubble.style.opacity = "0";
+      document.body.appendChild(bubble);
+      activeKickEls.push(bubble);
+
+      // 第一步：小動物躍起衝向「唔啦」
+      audioEngine.playSfx("jump");
+      const midX = (startX + targetX) / 2;
+      const midY = Math.min(startY, targetY) - (triggeredByMascot ? 68 : 48);
+
+      trackAnim(actor.animate(
+        [
+          { transform: `translate(${startX}px, ${startY}px) scale(0.95) rotate(${kickDir * -8}deg)` },
+          { transform: `translate(${midX}px, ${midY}px) scale(1.12) rotate(${kickDir * -16}deg)`, offset: 0.52 },
+          { transform: `translate(${targetX}px, ${targetY}px) scale(1.06) rotate(${kickDir * -24}deg)` }
+        ],
+        { duration: 360, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+      ));
+
+      // 第二步：飛踢命中！爆點＋震動＋音效＋「唔啦」旋轉飛出畫面
+      scheduleKick(() => {
+        audioEngine.playSfx("kick");
+        triggerVibration(55);
+
+        // 小動物飛踢伸腳傾斜姿勢
+        trackAnim(actor.animate(
+          [
+            { transform: `translate(${targetX}px, ${targetY}px) scale(1.06) rotate(${kickDir * -24}deg)` },
+            { transform: `translate(${targetX + kickDir * 20}px, ${targetY - 6}px) scale(1.2) rotate(${kickDir * 14}deg)`, offset: 0.3 },
+            { transform: `translate(${targetX + kickDir * 6}px, ${targetY + 4}px) scale(1.08) rotate(${kickDir * -6}deg)`, offset: 0.72 },
+            { transform: `translate(${targetX + kickDir * 4}px, ${targetY}px) scale(1.1) rotate(0deg)` }
+          ],
+          { duration: 340, easing: "ease-out", fill: "forwards" }
+        ));
+
+        // 彈出可愛口號氣泡
+        trackAnim(bubble.animate(
+          [
+            { opacity: 0, transform: "scale(0.5) translateY(8px)" },
+            { opacity: 1, transform: "scale(1.06) translateY(0px)", offset: 0.35 },
+            { opacity: 1, transform: "scale(1) translateY(0px)" }
+          ],
+          { duration: 240, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)", fill: "forwards" }
+        ));
+
+        // 漫畫爆炸星光
+        const burst = document.createElement("div");
+        burst.className = "kick-burst";
+        burst.innerHTML = IMPACT_BURST_SVG;
+        burst.style.left = `${noCenterX}px`;
+        burst.style.top = `${noCenterY}px`;
+        document.body.appendChild(burst);
+        activeKickEls.push(burst);
+
+        trackAnim(burst.animate(
+          [
+            { transform: "translate(-50%, -50%) scale(0.2) rotate(0deg)", opacity: 1 },
+            { transform: "translate(-50%, -50%) scale(1.25) rotate(28deg)", opacity: 1, offset: 0.45 },
+            { transform: "translate(-50%, -50%) scale(1.55) rotate(48deg)", opacity: 0 }
+          ],
+          { duration: 420, easing: "ease-out", fill: "forwards" }
+        ));
+
+        // 卡片輕微震一下 + 撒少少火花紙碎
+        inviteCard.classList.remove("card-shake");
+        void inviteCard.offsetWidth;
+        inviteCard.classList.add("card-shake");
+        launchConfettiBurstAt(noCenterX, noCenterY, 26);
+
+        // 「唔啦」旋轉飛出螢幕！
+        const flyX = kickDir * (vw + 240);
+        const flyY = -Math.max(160, vh * 0.42);
+        trackAnim(noBtn.animate(
+          [
+            { transform: "translate(0px, 0px) rotate(0deg) scale(1)", opacity: 1 },
+            { transform: `translate(${flyX * 0.25}px, ${flyY * 0.55}px) rotate(${kickDir * 220}deg) scale(0.86)`, opacity: 1, offset: 0.35 },
+            { transform: `translate(${flyX}px, ${flyY}px) rotate(${kickDir * 820}deg) scale(0.32)`, opacity: 0 }
+          ],
+          { duration: 640, easing: "cubic-bezier(0.25, 0.46, 0.45, 0.94)", fill: "forwards" }
+        ));
+      }, 360);
+
+      // 第三步：隱藏「唔啦」，讓小動物同氣泡柔和退場，成個畫面變為「一定去」
+      scheduleKick(() => {
+        noBtn.classList.add("gone");
+        noBtn.style.display = "none";
+        trackAnim(actor.animate(
+          [
+            { opacity: 1, transform: `translate(${targetX + kickDir * 4}px, ${targetY}px) scale(1.1)` },
+            { opacity: 0, transform: `translate(${targetX + kickDir * 4}px, ${targetY - 22}px) scale(0.85)` }
+          ],
+          { duration: 280, easing: "ease-in", fill: "forwards" }
+        ));
+        trackAnim(bubble.animate(
+          [{ opacity: 1 }, { opacity: 0 }],
+          { duration: 220, easing: "ease-in", fill: "forwards" }
+        ));
+
+        isKicking = false;
+        activateTakeover(true);
+      }, 1020);
+
+      scheduleKick(() => {
+        clearKickEffects();
+      }, 1360);
+    }
+
+    function handleMascotClick(evt) {
+      if (evt && typeof evt.preventDefault === "function") evt.preventDefault();
+      if (currentScreen !== "invite" || isAccepted || isTakeover || isTransitioning || isKicking) return;
+      triggerMascotKick(true);
+    }
+
     function handleNoEscape(evt) {
-      if (currentScreen !== "invite" || isAccepted || isTakeover || isTransitioning) return;
+      if (currentScreen !== "invite" || isAccepted || isTakeover || isTransitioning || isKicking) return;
       if (evt) {
         if (typeof evt.preventDefault === "function") evt.preventDefault();
         if (typeof evt.stopPropagation === "function") evt.stopPropagation();
@@ -2101,14 +2716,16 @@
       if (document.activeElement === noBtn) noBtn.blur();
 
       audioEngine.startMusic();
-      audioEngine.playSfx("dodge");
       triggerVibration();
       dodgeCount += 1;
 
+      // 保留原本一連串逃跑，去到最後一次先由小動物飛踢踢走「唔啦」並全螢幕變「一定去」
       if (dodgeCount >= CONFIG.maxDodges) {
-        activateTakeover();
+        triggerMascotKick(false);
         return;
       }
+
+      audioEngine.playSfx("dodge");
 
       const stageIdx = Math.min(
         CONFIG.stages.length - 1,
@@ -2116,7 +2733,6 @@
       );
       applyStageCopy(stageIdx);
 
-      // 去到後段時淡出副標同地點標籤，避免巨型「一定去」遮住文字
       if (dodgeCount >= Math.max(4, CONFIG.maxDodges - 2)) {
         inviteSubtitle.classList.add("fade-out-soft");
         eventChip.classList.add("fade-out-soft");
@@ -2192,18 +2808,24 @@
       noBtn.classList.add("dodge-bounce");
     }
 
-    function expandYesToFullScreen(mainText, subText) {
-      noBtn.classList.add("gone");
-      noBtn.setAttribute("aria-hidden", "true");
-      clearTimeout(noHideTimer);
-      noHideTimer = setTimeout(() => {
-        if (isTakeover || isTransitioning || isAccepted) noBtn.style.display = "none";
-      }, 320);
+    function expandYesToFullScreen(mainText, subText, alreadyKicked = false) {
+      if (!alreadyKicked) {
+        noBtn.classList.add("gone");
+        noBtn.setAttribute("aria-hidden", "true");
+        clearTimeout(noHideTimer);
+        noHideTimer = setTimeout(() => {
+          if (isTakeover || isTransitioning || isAccepted) noBtn.style.display = "none";
+        }, 320);
+      }
 
       const rect = yesBtn.getBoundingClientRect();
       const baseFont = parseFloat(window.getComputedStyle(yesBtn).fontSize) || 17;
-      const scaleIdx = Math.min(yesScaleSteps.length - 1, Math.floor((dodgeCount / Math.max(1, CONFIG.maxDodges - 1)) * (yesScaleSteps.length - 1)));
-      const currentScale = yesScaleSteps[scaleIdx] || 1;
+      let currentScale = 1;
+      const tf = window.getComputedStyle(yesBtn).transform;
+      if (tf && tf !== "none") {
+        const m = tf.match(/matrix\(([^,]+)/);
+        if (m) currentScale = Math.max(0.5, parseFloat(m[1]) || 1);
+      }
       const visualFont = baseFont * currentScale;
 
       yesBtn.style.transition = "none";
@@ -2228,9 +2850,9 @@
       yesBtn.classList.add("takeover");
     }
 
-    function activateTakeover() {
+    function activateTakeover(alreadyKicked = false) {
       isTakeover = true;
-      expandYesToFullScreen(CONFIG.yesFinalText, CONFIG.yesFinalHint);
+      expandYesToFullScreen(CONFIG.yesFinalText, CONFIG.yesFinalHint, alreadyKicked);
     }
 
     function escapeHtml(str) {
@@ -2243,7 +2865,7 @@
     }
 
     function handleYesClick() {
-      if (currentScreen !== "invite" || isAccepted || isTransitioning) return;
+      if (currentScreen !== "invite" || isAccepted || isTransitioning || isKicking) return;
       isTransitioning = true;
       audioEngine.startMusic();
       audioEngine.playSfx("accept");
@@ -2253,7 +2875,7 @@
       const holdMs = prefersReduced ? 480 : CONFIG.yesTakeoverDurationMs;
 
       if (!isTakeover) {
-        expandYesToFullScreen(CONFIG.yesFullScreenText, CONFIG.yesFullScreenHint);
+        expandYesToFullScreen(CONFIG.yesFullScreenText, CONFIG.yesFullScreenHint, false);
         yesBtn.style.pointerEvents = "none";
         clearTimeout(acceptTimer);
         acceptTimer = setTimeout(() => launchConfettiBurst(0.65), 220);
@@ -2268,6 +2890,7 @@
     }
 
     function showCelebrationScreen() {
+      clearKickEffects();
       isTransitioning = false;
       isAccepted = true;
       currentScreen = "celebrate";
@@ -2354,7 +2977,6 @@
     }
 
     async function generateContractPngUrl() {
-      // 最多等 500ms 畀字體就緒，離線亦唔會卡住
       if (document.fonts && document.fonts.ready) {
         await Promise.race([
           document.fonts.ready,
@@ -2400,7 +3022,7 @@
       ctx.fillStyle = glowFire;
       ctx.fillRect(0, 0, W, H);
 
-      // 3. 滿天繁星（固定種子感分佈，靚又均衡）
+      // 3. 滿天繁星
       let seed = 4219;
       const rand = () => {
         seed = (seed * 16807) % 2147483647;
@@ -2417,7 +3039,7 @@
         ctx.fill();
       }
 
-      // 4. 上方精緻星座連線
+      // 4. 星座連線
       const constellation = [
         [155, 250], [235, 210], [320, 232], [392, 200],
         [435, 268], [348, 298], [320, 232]
@@ -2437,7 +3059,7 @@
       });
       ctx.restore();
 
-      // 5. 右上角發光彎月（獨立 offscreen 畫布，避免遮擋背景星雲）
+      // 5. 發光彎月
       const moonCanvas = document.createElement("canvas");
       moonCanvas.width = 180;
       moonCanvas.height = 180;
@@ -2459,7 +3081,6 @@
       ctx.fillRect(730, 40, 320, 320);
       ctx.drawImage(moonCanvas, 800, 110);
 
-      // 四芒星點綴
       drawFourPointStar(ctx, 775, 168, 12, "#fff5d1", 0.9);
       drawFourPointStar(ctx, 210, 128, 11, "#ffe59e", 0.85);
       drawFourPointStar(ctx, 560, 122, 9, "#d6f5ff", 0.8);
@@ -2486,7 +3107,6 @@
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      // 頂部標籤膠囊
       roundRectPath(ctx, W / 2 - 205, 136, 410, 54, 27);
       ctx.fillStyle = "rgba(255, 209, 102, 0.16)";
       ctx.fill();
@@ -2498,7 +3118,6 @@
       ctx.fillStyle = "#ffe3a1";
       ctx.fillText("✦  星空約定契約書  ✦", W / 2, 164);
 
-      // 主標題（自動換行防止長名爆邊）
       ctx.font = `900 54px ${fontStack}`;
       ctx.fillStyle = "#fff8eb";
       const mainTitle = getStarryPromiseTitle();
@@ -2563,7 +3182,6 @@
         rowY += 76;
       });
 
-      // 幽默小條款
       ctx.textAlign = "center";
       ctx.setLineDash([8, 8]);
       ctx.strokeStyle = "rgba(255, 205, 128, 0.35)";
@@ -2608,7 +3226,7 @@
       drawFourPointStar(ctx, 0, 44, 7, "#ffe49e", 1);
       ctx.restore();
 
-      // 10. 底部遠山、松樹、發光帳篷與營火剪影
+      // 10. 底部遠山、松樹、帳篷與營火
       ctx.fillStyle = "#0b1a33";
       ctx.beginPath();
       ctx.moveTo(0, H);
@@ -2631,7 +3249,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // 兩旁聖誕松樹
       const drawPine = (x, baseY, s, hasStar = false) => {
         ctx.fillStyle = "#146642";
         ctx.beginPath();
@@ -2663,7 +3280,6 @@
       drawPine(320, 1292, 0.9, false);
       drawPine(865, 1288, 1.15, true);
 
-      // 溫暖紅帳篷
       ctx.fillStyle = "#d94747";
       ctx.beginPath();
       ctx.moveTo(575, 1290);
@@ -2683,7 +3299,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // 發光營火
       ctx.save();
       ctx.translate(480, 1284);
       ctx.fillStyle = "#6e4122";
@@ -2711,12 +3326,10 @@
       ctx.bezierCurveTo(460, 1258, 462, 1236, 480, 1218);
       ctx.fill();
 
-      // 飄浮小火花
       drawFourPointStar(ctx, 452, 1152, 6, "#ffe08c", 0.85);
       drawFourPointStar(ctx, 514, 1138, 5, "#ffb15e", 0.85);
       drawFourPointStar(ctx, 488, 1112, 4, "#fff2bd", 0.9);
 
-      // 底部雪地標語
       ctx.font = `700 22px ${fontStack}`;
       ctx.fillStyle = "rgba(255, 244, 218, 0.72)";
       ctx.fillText("✦ 冬夜星空為證・歡迎儲存或截圖分享 ✦", W / 2, 1368);
@@ -2735,13 +3348,11 @@
         const safeName = getDisplayName().replace(/[^\p{L}\p{N}_-]+/gu, "") || "朋友";
         const filename = `星空約定_${safeName}.png`;
 
-        // 預覽彈窗（iOS / WhatsApp 內置瀏覽器可長按儲存）
         contractPreviewImg.src = dataUrl;
         modalSaveLink.href = dataUrl;
         modalSaveLink.download = filename;
         contractModal.classList.remove("hidden");
 
-        // 嘗試直接自動觸發下載
         const a = document.createElement("a");
         a.href = dataUrl;
         a.download = filename;
@@ -2761,8 +3372,10 @@
      * ========================= */
     function resetAll() {
       audioEngine.playSfx("tap");
+      clearKickEffects();
       currentScreen = "name";
       isGiftOpening = false;
+      isKicking = false;
       isAccepted = false;
       isTransitioning = false;
       isTakeover = false;
@@ -2826,6 +3439,7 @@
     });
 
     giftBtn.addEventListener("click", openGift);
+    mascotBtn.addEventListener("click", handleMascotClick);
     yesBtn.addEventListener("click", handleYesClick);
 
     noBtn.addEventListener("mouseenter", handleNoEscape);
@@ -2856,7 +3470,7 @@
     });
 
     function clampFloatingNoBtn() {
-      if (!noBtn.classList.contains("floating") || isTakeover || isTransitioning || isAccepted) return;
+      if (!noBtn.classList.contains("floating") || isTakeover || isTransitioning || isAccepted || isKicking) return;
       const bounds = getViewportBounds();
       const rect = noBtn.getBoundingClientRect();
       const minX = bounds.padLeft;
@@ -3079,6 +3693,7 @@
       window.visualViewport.addEventListener("resize", clampFloatingNoBtn);
     }
     buildStars();
+    renderMascot();
     if (currentRecipientName) nameInput.value = currentRecipientName;
     syncAudioButtons();
     renderDateChips();
