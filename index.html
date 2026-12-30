@@ -182,6 +182,151 @@
       position: absolute;
     }
 
+    /* 畫面零：聖誕禮物盒開場 */
+    .gift-card {
+      gap: 6px;
+      padding-top: clamp(26px, 5vw, 38px);
+      padding-bottom: clamp(26px, 5vw, 36px);
+    }
+
+    .gift-title {
+      margin: 2px 0 4px;
+      font-size: clamp(1.36rem, 5vw, 1.72rem);
+      font-weight: 900;
+      line-height: 1.38;
+      color: var(--cream);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .gift-box-btn {
+      position: relative;
+      border: none;
+      background: transparent;
+      padding: 8px;
+      margin: 4px auto 2px;
+      width: min(225px, 60vw);
+      cursor: pointer;
+      touch-action: manipulation;
+      outline: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.42));
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
+    }
+
+    .gift-box-btn::before {
+      content: "";
+      position: absolute;
+      inset: 14%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 209, 102, 0.38) 0%, rgba(255, 138, 61, 0.14) 45%, rgba(255, 138, 61, 0) 72%);
+      z-index: -1;
+      transition: transform 0.5s ease, opacity 0.5s ease;
+      animation: giftAura 2.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes giftAura {
+      0% { transform: scale(0.92); opacity: 0.72; }
+      100% { transform: scale(1.12); opacity: 1; }
+    }
+
+    .gift-box-btn:hover:not(.opening),
+    .gift-box-btn:focus-visible:not(.opening) {
+      transform: translateY(-5px) scale(1.04);
+      filter: drop-shadow(0 20px 28px rgba(0, 0, 0, 0.48)) drop-shadow(0 0 18px rgba(255, 209, 102, 0.35));
+    }
+
+    .gift-box-btn:active:not(.opening) {
+      transform: scale(0.96);
+    }
+
+    .gift-svg {
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      transform-origin: center 88%;
+      animation: giftWobble 2.8s ease-in-out infinite;
+    }
+
+    .gift-box-btn:hover .gift-svg,
+    .gift-box-btn.opening .gift-svg {
+      animation: none;
+    }
+
+    @keyframes giftWobble {
+      0%, 58%, 100% { transform: rotate(0deg) translateY(0); }
+      65% { transform: rotate(-4.5deg) translateY(-3px); }
+      72% { transform: rotate(4.5deg) translateY(-4px); }
+      79% { transform: rotate(-2.8deg) translateY(-2px); }
+      86% { transform: rotate(2.4deg) translateY(-1px); }
+    }
+
+    .gift-lid {
+      transform-box: fill-box;
+      transform-origin: center center;
+      transition: transform 0.52s cubic-bezier(0.22, 1.35, 0.36, 1), opacity 0.45s ease;
+    }
+
+    .gift-inner-glow {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center center;
+      transform: scale(0.35);
+      transition: opacity 0.35s ease, transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gift-sparkle {
+      animation: sparkleBlink 1.8s ease-in-out infinite alternate;
+    }
+
+    .gift-sparkle.s2 { animation-delay: 0.6s; }
+    .gift-sparkle.s3 { animation-delay: 1.2s; }
+
+    @keyframes sparkleBlink {
+      0% { opacity: 0.35; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1.18); }
+    }
+
+    .gift-box-btn .gift-sparkle {
+      transform-box: fill-box;
+      transform-origin: center center;
+    }
+
+    /* 拆開禮物一刻嘅動畫 */
+    .gift-box-btn.opening::before {
+      transform: scale(1.9);
+      opacity: 1;
+    }
+
+    .gift-box-btn.opening .gift-lid {
+      transform: translate(12px, -78px) rotate(20deg) scale(1.04);
+      opacity: 0;
+    }
+
+    .gift-box-btn.opening .gift-inner-glow {
+      opacity: 1;
+      transform: scale(1.45);
+    }
+
+    .gift-hint {
+      margin: 4px 0 0;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 214, 130, 0.32);
+      color: #ffe2a3;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      animation: hintPulse 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes hintPulse {
+      0% { opacity: 0.78; transform: translateY(0); }
+      100% { opacity: 1; transform: translateY(-2px); }
+    }
+
     /* 稱呼小標籤 */
     .badge {
       display: inline-flex;
@@ -575,6 +720,7 @@
     /* 細螢幕手機微調 */
     @media (max-height: 670px) {
       .card { padding: 16px 18px; }
+      .gift-box-btn { width: min(178px, 50vw); }
       .scene-wrap { width: 165px; margin-bottom: 4px; }
       .event-chip { margin-bottom: 12px; }
       .contract-box { padding: 10px 12px; margin-bottom: 12px; }
@@ -592,9 +738,7 @@
   <svg class="mountains-bg" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
     <path d="M0,220 L0,150 L130,85 L270,155 L420,65 L590,150 L740,78 L900,150 L1060,60 L1200,145 L1200,220 Z" fill="#0b1d36" />
     <path d="M0,220 L0,175 L180,128 L340,178 L520,120 L690,178 L860,115 L1030,170 L1200,128 L1200,220 Z" fill="#102744" />
-    <!-- 淡淡雪坡前景 -->
     <path d="M0,220 L0,192 Q300,165 600,190 T1200,188 L1200,220 Z" fill="#d9e6f2" opacity="0.12" />
-    <!-- 遠處小聖誕松樹剪影 -->
     <g fill="#081829" opacity="0.85">
       <polygon points="95,185 110,132 125,185" />
       <polygon points="100,160 110,118 120,160" />
@@ -610,8 +754,92 @@
 
   <!-- 主內容區 -->
   <main class="app-stage">
-    <!-- 畫面一：聖誕惡搞邀請卡 -->
-    <section class="card" id="inviteCard" aria-live="polite">
+    <!-- 畫面零：聖誕禮物盒開場（撳開先見到邀請卡） -->
+    <section class="card gift-card" id="giftCard" aria-live="polite">
+      <div class="badge" id="giftBadge">🎅 寄件人：神秘聖誕老人</div>
+      <h1 class="gift-title" id="giftTitle">你收到一份聖誕秘密禮物！</h1>
+
+      <button type="button" class="gift-box-btn" id="giftBtn" aria-label="拆開聖誕禮物">
+        <svg class="gift-svg" viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="boxRed" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f05a5a" />
+              <stop offset="55%" stop-color="#cf3636" />
+              <stop offset="100%" stop-color="#9e2222" />
+            </linearGradient>
+            <linearGradient id="lidRed" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ff6b6b" />
+              <stop offset="100%" stop-color="#bf2c2c" />
+            </linearGradient>
+            <linearGradient id="ribbonGold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffe89e" />
+              <stop offset="50%" stop-color="#ffc14d" />
+              <stop offset="100%" stop-color="#e39224" />
+            </linearGradient>
+            <radialGradient id="openGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fff8d6" stop-opacity="1" />
+              <stop offset="45%" stop-color="#ffd166" stop-opacity="0.78" />
+              <stop offset="100%" stop-color="#ff8a3d" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+
+          <!-- 地面陰影 -->
+          <ellipse cx="110" cy="184" rx="76" ry="10" fill="#040b18" opacity="0.45" />
+
+          <!-- 盒身入面透出嘅暖金光（開蓋嗰刻先爆開） -->
+          <circle class="gift-inner-glow" cx="110" cy="94" r="68" fill="url(#openGlow)" />
+
+          <!-- 四周閃爍小星星 -->
+          <path class="gift-sparkle s1" d="M26,76 L29,84 L37,87 L29,90 L26,98 L23,90 L15,87 L23,84 Z" fill="#ffe18c" />
+          <path class="gift-sparkle s2" d="M194,64 L196.5,71 L203.5,73.5 L196.5,76 L194,83 L191.5,76 L184.5,73.5 L191.5,71 Z" fill="#fff3c4" />
+          <path class="gift-sparkle s3" d="M180,148 L182,153 L187,155 L182,157 L180,162 L178,157 L173,155 L178,153 Z" fill="#ffd166" />
+
+          <!-- 禮物盒身 -->
+          <rect x="48" y="96" width="124" height="84" rx="10" fill="url(#boxRed)" stroke="#ffdede" stroke-width="1.5" stroke-opacity="0.35" />
+          <!-- 盒頂內陰影 -->
+          <rect x="48" y="96" width="124" height="10" fill="#6b1111" opacity="0.35" />
+          <!-- 盒身十字金絲帶 -->
+          <rect x="98" y="96" width="24" height="84" fill="url(#ribbonGold)" />
+          <rect x="48" y="130" width="124" height="18" fill="url(#ribbonGold)" />
+          <!-- 絲帶高光 -->
+          <rect x="102" y="96" width="5" height="84" fill="#fff6d4" opacity="0.32" />
+
+          <!-- 可愛裝飾小雪花點 -->
+          <circle cx="72" cy="116" r="2.6" fill="#fff3e0" opacity="0.48" />
+          <circle cx="148" cy="118" r="2.2" fill="#fff3e0" opacity="0.42" />
+          <circle cx="68" cy="164" r="2.4" fill="#fff3e0" opacity="0.45" />
+          <circle cx="152" cy="162" r="2.8" fill="#fff3e0" opacity="0.48" />
+
+          <!-- 盒蓋連蝴蝶結（點擊時會彈起飛走） -->
+          <g class="gift-lid">
+            <!-- 左蝴蝶結圈 -->
+            <path d="M110,70 C90,42 54,44 64,66 C70,78 96,74 110,70 Z" fill="url(#ribbonGold)" stroke="#b86b11" stroke-width="1.6" stroke-linejoin="round" />
+            <path d="M100,66 C87,52 70,54 75,65 C79,71 91,70 100,66 Z" fill="#fff0be" opacity="0.55" />
+            <!-- 右蝴蝶結圈 -->
+            <path d="M110,70 C130,42 166,44 156,66 C150,78 124,74 110,70 Z" fill="url(#ribbonGold)" stroke="#b86b11" stroke-width="1.6" stroke-linejoin="round" />
+            <path d="M120,66 C133,52 150,54 145,65 C141,71 129,70 120,66 Z" fill="#fff0be" opacity="0.55" />
+            <!-- 蝴蝶結尾帶 -->
+            <path d="M104,70 L84,88 L95,88 L108,73 Z" fill="#e59a2d" />
+            <path d="M116,70 L136,88 L125,88 L112,73 Z" fill="#e59a2d" />
+            <!-- 盒蓋主體 -->
+            <rect x="38" y="70" width="144" height="30" rx="8" fill="url(#lidRed)" stroke="#ffe5e5" stroke-width="1.5" stroke-opacity="0.4" />
+            <!-- 盒蓋金絲帶 -->
+            <rect x="98" y="70" width="24" height="30" fill="url(#ribbonGold)" />
+            <rect x="102" y="70" width="5" height="30" fill="#fff6d4" opacity="0.34" />
+            <!-- 中央結扣 -->
+            <rect x="100" y="61" width="20" height="16" rx="6" fill="url(#ribbonGold)" stroke="#b86b11" stroke-width="1.5" />
+            <!-- 小冬青葉點綴 -->
+            <ellipse cx="86" cy="72" rx="7" ry="4" transform="rotate(-22 86 72)" fill="#1f9d63" />
+            <ellipse cx="134" cy="72" rx="7" ry="4" transform="rotate(22 134 72)" fill="#1f9d63" />
+          </g>
+        </svg>
+      </button>
+
+      <p class="gift-hint" id="giftHint">撳一下拆開睇下係咩 🎁</p>
+    </section>
+
+    <!-- 畫面一：聖誕惡搞邀請卡（開完禮物先顯示） -->
+    <section class="card hidden" id="inviteCard" aria-live="polite">
       <div class="badge" id="recipientBadge">🎄 給 你 的秘密邀請</div>
 
       <!-- 溫馨可愛聖誕帳篷 + 營火 + 聖誕樹 + 小白兔 inline SVG -->
@@ -628,7 +856,6 @@
             </linearGradient>
           </defs>
 
-          <!-- 雪地底座 -->
           <ellipse cx="120" cy="126" rx="108" ry="11" fill="#e9f2fb" opacity="0.22" />
 
           <!-- 左邊聖誕松樹與閃燈 -->
@@ -636,9 +863,7 @@
           <polygon points="16,110 48,68 80,110" fill="#176d49" />
           <polygon points="22,88 48,50 74,88" fill="#1f8558" />
           <polygon points="28,66 48,30 68,66" fill="#299d69" />
-          <!-- 樹頂星星 -->
           <polygon points="48,18 51,25 58,26 53,31 54,38 48,34 42,38 43,31 38,26 45,25" fill="#ffd166" />
-          <!-- 彩燈 -->
           <circle class="bulb-a" cx="38" cy="60" r="2.7" fill="#ffcf56" />
           <circle class="bulb-b" cx="56" cy="64" r="2.7" fill="#ff6b6b" />
           <circle class="bulb-b" cx="34" cy="84" r="2.8" fill="#7ce8ff" />
@@ -649,19 +874,16 @@
           <polygon points="130,121 174,46 218,121" fill="url(#tentSide)" stroke="#fff3e0" stroke-width="2" stroke-linejoin="round" />
           <polygon points="154,121 174,72 194,121" fill="#ffce73" />
           <line x1="174" y1="72" x2="174" y2="121" stroke="#b83131" stroke-width="2" />
-          <!-- 帳篷小旗串 -->
           <line x1="174" y1="46" x2="174" y2="34" stroke="#ffe7ba" stroke-width="1.8" />
           <polygon points="174,34 190,39 174,44" fill="#ffc15a" />
 
-          <!-- 躲喺旁邊戴聖誕帽嘅小白兔 -->
+          <!-- 躲喺旁邊嘅小白兔 -->
           <g transform="translate(198,94)">
             <ellipse cx="10" cy="21" rx="8" ry="7" fill="#fff7ee" />
             <circle cx="10" cy="12" r="6.5" fill="#fff7ee" />
             <ellipse cx="7" cy="4" rx="2.3" ry="5.5" transform="rotate(-12 7 4)" fill="#fff7ee" />
             <ellipse cx="13" cy="4" rx="2.3" ry="5.5" transform="rotate(12 13 4)" fill="#fff7ee" />
-            <!-- 紅頸巾 -->
             <rect x="4" y="16" width="12" height="3.2" rx="1.6" fill="#e04f4f" />
-            <!-- 表情 -->
             <circle cx="8" cy="11.5" r="1" fill="#2b2b2b" />
             <circle cx="12" cy="11.5" r="1" fill="#2b2b2b" />
             <circle cx="6.2" cy="13.2" r="1.1" fill="#ffb3b3" opacity="0.8" />
@@ -670,13 +892,10 @@
 
           <!-- 發光營火 -->
           <circle cx="120" cy="108" r="32" fill="url(#fireHalo)" />
-          <!-- 木柴 -->
           <rect x="104" y="116" width="32" height="6" rx="3" transform="rotate(-12 120 119)" fill="#6e4122" />
           <rect x="104" y="116" width="32" height="6" rx="3" transform="rotate(12 120 119)" fill="#8c542c" />
-          <!-- 火焰動畫 -->
           <path class="flame-outer" d="M120,82 C131,94 134,107 128,116 C124,121 116,121 112,116 C106,107 109,94 120,82 Z" fill="#ff7b2b" />
           <path class="flame-inner" d="M120,94 C126,101 127,110 124,116 C122,119 118,119 116,116 C113,110 114,101 120,94 Z" fill="#ffd966" />
-          <!-- 營火小石頭 -->
           <circle cx="102" cy="122" r="3.4" fill="#8b99ab" />
           <circle cx="111" cy="125" r="3" fill="#708094" />
           <circle cx="129" cy="125" r="3.2" fill="#8b99ab" />
@@ -709,9 +928,7 @@
               <stop offset="100%" stop-color="#ff8a3d" stop-opacity="0" />
             </radialGradient>
           </defs>
-          <!-- 暖光大光暈 -->
           <circle cx="120" cy="86" r="66" fill="url(#winHalo)" />
-          <!-- 節日彩旗串 -->
           <path d="M18,22 Q120,56 222,22" fill="none" stroke="rgba(255,244,218,0.5)" stroke-width="1.5" />
           <polygon points="48,31 58,34 51,45" fill="#e04f4f" />
           <polygon points="78,37 88,39 82,50" fill="#ffd166" />
@@ -719,12 +936,10 @@
           <polygon points="142,39 152,37 148,50" fill="#e04f4f" />
           <polygon points="172,34 182,31 179,45" fill="#ffd166" />
 
-          <!-- 帳篷（左後） -->
           <polygon points="44,118 82,56 120,118" fill="#d94646" stroke="#fff3e0" stroke-width="2" stroke-linejoin="round" />
           <polygon points="65,118 82,78 99,118" fill="#ffd27d" />
           <line x1="82" y1="78" x2="82" y2="118" stroke="#b83131" stroke-width="2" />
 
-          <!-- 小聖誕樹（右後） -->
           <rect x="180" y="106" width="8" height="12" rx="2" fill="#5c3a21" />
           <polygon points="158,108 184,74 210,108" fill="#176d49" />
           <polygon points="164,90 184,58 204,90" fill="#249461" />
@@ -733,7 +948,6 @@
           <circle class="bulb-b" cx="192" cy="88" r="2.6" fill="#ff6b6b" />
           <circle class="bulb-a" cx="174" cy="100" r="2.6" fill="#7ce8ff" />
 
-          <!-- 發光主營火（前中） -->
           <ellipse cx="128" cy="122" rx="92" ry="9" fill="#eef6ff" opacity="0.2" />
           <rect x="112" y="112" width="34" height="6" rx="3" transform="rotate(-12 129 115)" fill="#6e4122" />
           <rect x="112" y="112" width="34" height="6" rx="3" transform="rotate(12 129 115)" fill="#8c542c" />
@@ -741,7 +955,6 @@
             <path class="flame-outer" d="M120,76 C133,90 136,104 129,114 C124,119 116,119 111,114 C104,104 107,90 120,76 Z" fill="#ff7b2b" />
             <path class="flame-inner" d="M120,90 C127,98 128,108 124,114 C122,117 118,117 116,114 C112,108 113,98 120,90 Z" fill="#ffe073" />
           </g>
-          <!-- 飄散火花 -->
           <circle class="bulb-a" cx="118" cy="64" r="2.2" fill="#ffd966" />
           <circle class="bulb-b" cx="140" cy="58" r="1.9" fill="#ff9f43" />
           <circle class="bulb-a" cx="131" cy="48" r="1.6" fill="#fff3b0" />
@@ -785,11 +998,16 @@
 
   <script>
     /* =====================================================================
-     *  CONFIG 設定區：所有文案、日期地點、逃跑次數同 WhatsApp 連結都喺呢度改
+     *  CONFIG 設定區：所有文案、日期地點、禮物盒開場同 WhatsApp 連結都喺呢度改
      * ===================================================================== */
     const CONFIG = {
       // 目標朋友花名（留空字串會自動顯示「你」）
       recipientName: "",
+
+      // 聖誕禮物盒開場文案
+      giftBadge: "🎅 寄件人：神秘聖誕老人",
+      giftTitle: "你收到一份聖誕秘密禮物！",
+      giftHint: "撳一下拆開睇下係咩 🎁",
 
       // 副標題同活動資訊（例如："12 月 25 日 郊野公園露營"）
       eventSubtitle: "包埋營火、星空同熱朱古力，唔去真係走寶 ✨",
@@ -819,7 +1037,7 @@
       celebrationSubtitle: "聖誕露營小隊正式成軍，準備好迎接冬夜星空未？",
       penaltyClause: "備註：反悔需罰請飲聖誕熱朱古力／食大餐",
 
-      // WhatsApp 電話號碼：留空字串會開啟聯絡人選擇；有填寫時請用國際格式純數字（唔要 +、0、括號或橫線，例如 "85291234567"）
+      // WhatsApp 電話號碼：留空字串會開啟聯絡人選擇；有填寫時請用國際格式純數字（例如 "85291234567"）
       whatsappNumber: "",
       whatsappMessage: "我應承咗聖誕一齊去行山露營喇！記住準備好野 😂",
       whatsappButtonText: "WhatsApp 確認回覆",
@@ -831,6 +1049,12 @@
     /* =========================
      *  DOM 元素與狀態
      * ========================= */
+    const giftCard = document.getElementById("giftCard");
+    const giftBtn = document.getElementById("giftBtn");
+    const giftBadge = document.getElementById("giftBadge");
+    const giftTitle = document.getElementById("giftTitle");
+    const giftHint = document.getElementById("giftHint");
+
     const inviteCard = document.getElementById("inviteCard");
     const celebrationCard = document.getElementById("celebrationCard");
     const recipientBadge = document.getElementById("recipientBadge");
@@ -845,13 +1069,16 @@
     const celebrateScene = document.getElementById("celebrateScene");
     const safeAreaProbe = document.getElementById("safeAreaProbe");
 
+    let isGiftOpening = false;
+    let isGiftOpened = false;
+    let giftOpenTimer = null;
+
     let dodgeCount = 0;
     let isTakeover = false;
     let isAccepted = false;
     let lastDodgeTime = 0;
     let noHideTimer = null;
 
-    // 依階段遞減「唔啦」文字與 padding，令邊界計算準確
     const noSizing = [
       { font: 0.98, py: 12, px: 22 },
       { font: 0.91, py: 10, px: 19 },
@@ -862,7 +1089,6 @@
       { font: 0.62, py: 5,  px: 10 }
     ];
 
-    // 依階段平滑放大「一定去」按鈕
     const yesScaleSteps = [1, 1.12, 1.24, 1.38, 1.54, 1.72, 1.92];
 
     /* =========================
@@ -870,6 +1096,12 @@
      * ========================= */
     function initContent() {
       const displayName = CONFIG.recipientName.trim() || "你";
+      giftBadge.textContent = CONFIG.giftBadge;
+      giftTitle.textContent = CONFIG.recipientName.trim()
+        ? `${displayName}，你收到一份聖誕秘密禮物！`
+        : CONFIG.giftTitle;
+      giftHint.textContent = CONFIG.giftHint;
+
       recipientBadge.textContent = `🎄 給 ${displayName} 的秘密邀請`;
       inviteSubtitle.textContent = CONFIG.eventSubtitle;
       eventChip.textContent = `📍 ${CONFIG.eventDetails}`;
@@ -882,7 +1114,6 @@
       document.getElementById("waBtnText").textContent = CONFIG.whatsappButtonText;
       replayBtn.textContent = CONFIG.replayText;
 
-      // 產生 WhatsApp 預填訊息連結
       const digitsOnly = CONFIG.whatsappNumber.replace(/\D/g, "");
       const encodedMsg = encodeURIComponent(CONFIG.whatsappMessage);
       const waUrl = digitsOnly
@@ -902,6 +1133,28 @@
       moodEmoji.classList.remove("mood-pop");
       void moodEmoji.offsetWidth;
       moodEmoji.classList.add("mood-pop");
+    }
+
+    /* =========================
+     *  互動零：拆開聖誕禮物盒
+     * ========================= */
+    function openGift() {
+      if (isGiftOpening || isGiftOpened) return;
+      isGiftOpening = true;
+      triggerVibration();
+
+      // 彈開盒蓋 + 暖金光芒 + 由禮物盒口噴出小紙碎
+      giftBtn.classList.add("opening");
+      const rect = giftBtn.getBoundingClientRect();
+      launchConfettiBurstAt(rect.left + rect.width / 2, rect.top + rect.height * 0.44, 52);
+
+      clearTimeout(giftOpenTimer);
+      giftOpenTimer = setTimeout(() => {
+        isGiftOpening = false;
+        isGiftOpened = true;
+        giftCard.classList.add("hidden");
+        inviteCard.classList.remove("hidden");
+      }, 620);
     }
 
     /* =========================
@@ -947,13 +1200,12 @@
      *  核心互動：「唔啦」逃跑 + 「一定去」霸屏放大
      * ========================= */
     function handleNoEscape(evt) {
-      if (isAccepted || isTakeover) return;
+      if (!isGiftOpened || isAccepted || isTakeover) return;
       if (evt) {
         if (typeof evt.preventDefault === "function") evt.preventDefault();
         if (typeof evt.stopPropagation === "function") evt.stopPropagation();
       }
 
-      // 防止單次手機觸碰同時觸發 touchstart / pointerdown / mouseenter 連跳多級
       const now = Date.now();
       if (now - lastDodgeTime < 220) return;
       lastDodgeTime = now;
@@ -965,19 +1217,16 @@
       triggerVibration();
       dodgeCount += 1;
 
-      // 第 7 次觸發：終極霸屏！
       if (dodgeCount >= CONFIG.maxDodges) {
         activateTakeover();
         return;
       }
 
-      // 更新文案與縮小尺寸
       applyStageCopy(dodgeCount);
       const sz = noSizing[Math.min(dodgeCount, noSizing.length - 1)];
       noBtn.style.fontSize = `${sz.font}rem`;
       noBtn.style.padding = `${sz.py}px ${sz.px}px`;
 
-      // 把「唔啦」移至 body 下，避免 glass-card 嘅 backdrop-filter 影響 position: fixed 座標
       const prevRect = noBtn.getBoundingClientRect();
       if (noBtn.parentElement !== document.body) {
         noBtn.style.left = `${prevRect.left}px`;
@@ -986,12 +1235,10 @@
         document.body.appendChild(noBtn);
       }
 
-      // 先令「一定去」放大並提高 z-index
       const yScale = yesScaleSteps[Math.min(dodgeCount, yesScaleSteps.length - 1)];
       yesBtn.style.transform = `scale(${yScale})`;
       yesBtn.style.zIndex = String(20 + dodgeCount * 8);
 
-      // 重新測量「唔啦」實際尺寸
       const btnRect = noBtn.getBoundingClientRect();
       const btnW = btnRect.width || 90;
       const btnH = btnRect.height || 38;
@@ -1005,7 +1252,6 @@
       const pointer = getPointerCoords(evt);
       const yesRect = yesBtn.getBoundingClientRect();
 
-      // 挑選安全、唔貼手、又唔會畀「一定去」完全遮住嘅隨機位置
       let targetX = minX;
       let targetY = minY;
       let bestScore = -1;
@@ -1019,7 +1265,6 @@
         const distFromPrev = Math.hypot(centerX - (prevRect.left + prevRect.width / 2), centerY - (prevRect.top + prevRect.height / 2));
         const distFromPointer = pointer ? Math.hypot(centerX - pointer.x, centerY - pointer.y) : 180;
 
-        // 檢查有冇同「一定去」重疊
         const overlapX = Math.max(0, Math.min(cx + btnW, yesRect.right) - Math.max(cx, yesRect.left));
         const overlapY = Math.max(0, Math.min(cy + btnH, yesRect.bottom) - Math.max(cy, yesRect.top));
         const overlapsYes = overlapX > 0 && overlapY > 0;
@@ -1041,7 +1286,6 @@
       noBtn.style.left = `${Math.round(targetX)}px`;
       noBtn.style.top = `${Math.round(targetY)}px`;
 
-      // 彈性縮放跳位動畫
       noBtn.classList.remove("dodge-bounce");
       void noBtn.offsetWidth;
       noBtn.classList.add("dodge-bounce");
@@ -1050,7 +1294,6 @@
     function activateTakeover() {
       isTakeover = true;
 
-      // 徹底淡出隱藏「唔啦」
       noBtn.classList.add("gone");
       noBtn.setAttribute("aria-hidden", "true");
       clearTimeout(noHideTimer);
@@ -1058,7 +1301,6 @@
         if (isTakeover) noBtn.style.display = "none";
       }, 340);
 
-      // 記住「一定去」目前螢幕位置，平滑放大至 100vw × 100dvh 霸屏
       const rect = yesBtn.getBoundingClientRect();
       if (yesBtn.parentElement !== document.body) {
         yesBtn.style.position = "fixed";
@@ -1091,17 +1333,15 @@
      *  點擊「一定去」進入慶祝畫面
      * ========================= */
     function acceptInvitation() {
-      if (isAccepted) return;
+      if (!isGiftOpened || isAccepted) return;
       isAccepted = true;
       triggerVibration();
 
-      // 記錄確認時間戳
       const now = new Date();
       const pad = (n) => String(n).padStart(2, "0");
       const timestamp = `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
       document.getElementById("contractTime").textContent = `已生效・${timestamp}`;
 
-      // 隱藏逃跑按鈕與霸屏按鈕
       clearTimeout(noHideTimer);
       noBtn.classList.add("gone");
       noBtn.style.display = "none";
@@ -1114,29 +1354,31 @@
         }, 360);
       }
 
-      // 切換卡片顯示
       inviteCard.classList.add("hidden");
       celebrationCard.classList.remove("hidden");
       replayBtn.classList.remove("hidden");
 
-      // 啟動純 Canvas 紙碎慶祝動畫
       launchConfettiBurst();
       setTimeout(() => { if (isAccepted) launchConfettiBurst(0.75); }, 550);
     }
 
     /* =========================
-     *  重置狀態（「再玩一次」）
+     *  重置狀態（「再玩一次」會返到未拆禮物畫面）
      * ========================= */
     function resetAll() {
+      isGiftOpening = false;
+      isGiftOpened = false;
       isAccepted = false;
       isTakeover = false;
       dodgeCount = 0;
       lastDodgeTime = 0;
+      clearTimeout(giftOpenTimer);
       clearTimeout(noHideTimer);
 
       stopConfetti();
 
-      // 將兩個按鈕放返入原本容器並清晒 inline style
+      giftBtn.classList.remove("opening");
+
       yesBtn.className = "action-btn";
       yesBtn.removeAttribute("style");
       yesBtn.textContent = CONFIG.yesInitialText;
@@ -1153,24 +1395,26 @@
       applyStageCopy(0);
 
       celebrationCard.classList.add("hidden");
-      inviteCard.classList.remove("hidden");
+      inviteCard.classList.add("hidden");
+      giftCard.classList.remove("hidden");
       replayBtn.classList.add("hidden");
     }
 
     /* =========================
-     *  事件綁定（桌面 + 手機 + 防鍵盤作弊）
+     *  事件綁定（禮物盒 + 桌面 + 手機 + 防鍵盤作弊）
      * ========================= */
+    giftBtn.addEventListener("click", openGift);
     yesBtn.addEventListener("click", acceptInvitation);
 
     // 桌面版
     noBtn.addEventListener("mouseenter", handleNoEscape);
     noBtn.addEventListener("click", handleNoEscape);
 
-    // 手機版（passive: false 先可以用 preventDefault() 擋走誤觸 click）
+    // 手機版
     noBtn.addEventListener("touchstart", handleNoEscape, { passive: false });
     noBtn.addEventListener("pointerdown", handleNoEscape);
 
-    // 鍵盤防作弊：攔截 focus 同 Enter / Space
+    // 鍵盤防作弊
     noBtn.addEventListener("focus", (e) => {
       noBtn.blur();
       handleNoEscape(e);
@@ -1184,7 +1428,6 @@
     replayBtn.addEventListener("click", resetAll);
     celebrateScene.addEventListener("click", () => launchConfettiBurst(0.8));
 
-    // 手機旋轉或者改視窗大細時，確保「唔啦」依然留喺畫面安全範圍內
     function clampFloatingNoBtn() {
       if (!noBtn.classList.contains("floating") || isTakeover || isAccepted) return;
       const bounds = getViewportBounds();
@@ -1287,13 +1530,41 @@
     }
 
     /* =========================
-     *  純 Canvas 慶祝紙碎動畫
+     *  純 Canvas 慶祝紙碎動畫（支援指定起點爆開）
      * ========================= */
     const confettiCanvas = document.getElementById("confettiCanvas");
     const confettiCtx = confettiCanvas.getContext("2d");
     const confettiColors = ["#e04f4f", "#27b976", "#ffd166", "#ff8a3d", "#fff5e4", "#7ce8ff"];
     let confettiPieces = [];
     let confettiRaf = null;
+
+    function launchConfettiBurstAt(originX, originY, count = 50) {
+      for (let i = 0; i < count; i++) {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.65;
+        const speed = Math.random() * 7.2 + 4.2;
+        confettiPieces.push({
+          x: originX + (Math.random() - 0.5) * 28,
+          y: originY + (Math.random() - 0.5) * 16,
+          w: Math.random() * 8 + 4,
+          h: Math.random() * 5 + 3.5,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.8,
+          gravity: Math.random() * 0.12 + 0.16,
+          drag: 0.985,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.25,
+          color: confettiColors[i % confettiColors.length],
+          alpha: 1,
+          life: 0,
+          maxLife: Math.floor(Math.random() * 75 + 100),
+          shape: i % 3 === 0 ? "circle" : "rect"
+        });
+      }
+
+      if (!confettiRaf) {
+        confettiRaf = requestAnimationFrame(drawConfetti);
+      }
+    }
 
     function launchConfettiBurst(scale = 1) {
       const w = window.innerWidth;
